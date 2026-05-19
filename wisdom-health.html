@@ -62,6 +62,11 @@
         .top-header .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: 1px; }
         .top-header .logo i { margin-right: 8px; }
         .top-header .sub { font-size: 0.85rem; opacity: 0.85; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .top-header .doc-btn {
+            background: rgba(255,255,255,0.15); border: none; color: #fff; cursor: pointer;
+            padding: 4px 12px; border-radius: 18px; font-size: 0.82rem; transition: all 0.2s; font-weight: 500;
+        }
+        .top-header .doc-btn:hover { background: rgba(255,255,255,0.3); }
 
         /* ===== 格言模块 ===== */
         .quote-bar {
@@ -280,7 +285,7 @@
             .health-item { padding: 12px 8px; }
             .health-item .value { font-size: 1.2rem; }
             .acupoint-grid { grid-template-columns: 1fr; }
-            .top-header .sub { display: none; }
+            .top-header .sub .sub-text { display: none; }
             .season-tabs { gap: 6px; }
             .season-tab { padding: 6px 16px; font-size: 0.9rem; }
             .checkin-grid { grid-template-columns: repeat(2, 1fr); }
@@ -308,6 +313,43 @@
         /* 网格系统辅助 */
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        /* ===== 说明文档弹窗 ===== */
+        .doc-overlay {
+            position: fixed; inset: 0; z-index: 1000;
+            background: rgba(0,0,0,0.4); display: none;
+            align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .doc-overlay.show { display: flex; }
+        .doc-modal {
+            background: #fff; border-radius: 20px; max-width: 700px; width: 100%;
+            max-height: 80vh; overflow-y: auto; padding: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2); position: relative;
+            animation: fadeUp 0.3s ease;
+        }
+        .doc-modal::-webkit-scrollbar { width: 6px; }
+        .doc-modal::-webkit-scrollbar-thumb { background: #c8b8a8; border-radius: 3px; }
+        .doc-modal .doc-close {
+            position: sticky; top: 0; float: right;
+            width: 36px; height: 36px; border-radius: 50%; border: none;
+            background: #f0ece6; cursor: pointer; font-size: 1.1rem;
+            color: #8a7a6a; transition: all 0.2s; z-index: 1;
+        }
+        .doc-modal .doc-close:hover { background: #d5d0c8; }
+        .doc-modal h1 { font-size: 1.5rem; color: #3a7d5e; margin-bottom: 4px; }
+        .doc-modal .doc-subtitle { font-size: 0.9rem; color: #9a8a7a; margin-bottom: 20px; }
+        .doc-modal h2 {
+            font-size: 1.1rem; color: #3a5a3a; margin: 20px 0 8px;
+            padding-bottom: 6px; border-bottom: 1px solid #e8e0d8;
+        }
+        .doc-modal ul { padding-left: 20px; font-size: 0.9rem; color: #5a5a5a; line-height: 1.8; }
+        .doc-modal li { margin-bottom: 2px; }
+        .doc-modal em { color: #8a7a6a; font-size: 0.85rem; }
+        @media (max-width: 480px) {
+            .doc-modal { padding: 20px; }
+            .doc-modal h1 { font-size: 1.2rem; }
+        }
 
         /* ===== 回到顶部按钮 ===== */
         .back-to-top {
@@ -378,7 +420,8 @@
             <i class="fa-solid fa-leaf"></i> 智慧养生
         </div>
         <div class="sub">
-            <span><i class="fa-solid fa-clock"></i> 健康小管家</span>
+            <button class="doc-btn" onclick="showDoc()" title="使用说明"><i class="fa-solid fa-book"></i> 说明</button>
+            <span class="sub-text"><i class="fa-solid fa-clock"></i> 健康小管家</span>
             <div class="font-controls" id="fontControls">
                 <button data-size="0" title="小号字体">小</button>
                 <button data-size="1" class="active" title="中号字体">中</button>
@@ -635,6 +678,86 @@
     </section>
 
 </main>
+
+<div class="doc-overlay" id="docOverlay" onclick="closeDoc(event)">
+    <div class="doc-modal" onclick="event.stopPropagation()">
+        <button class="doc-close" onclick="closeDoc()"><i class="fa-solid fa-xmark"></i></button>
+        <h1><i class="fa-solid fa-leaf" style="color:#3a7d5e;"></i> Wisdom Health · 智慧养生系统</h1>
+        <div class="doc-subtitle">智慧养生平台 · 融合中医养生与现代健康管理</div>
+
+        <h2><i class="fa-solid fa-gauge-high"></i> 健康指标看板</h2>
+        <ul>
+            <li>血压、血糖、心率、血脂、尿酸、血氧、BMI 七项关键指标，每日随机小贴士</li>
+            <li>桌面端一行排列，移动端每行2个</li>
+        </ul>
+
+        <h2><i class="fa-solid fa-utensils"></i> 食疗食谱推荐</h2>
+        <ul>
+            <li>30+ 道养生食谱，按功效分 9 类标签（健脾养胃、补气养血、清热润肺等）</li>
+            <li>默认展示两行，点击「展开全部」查看完整列表</li>
+        </ul>
+
+        <h2><i class="fa-solid fa-mortar-pestle"></i> 中药食材百科</h2>
+        <ul>
+            <li>200+ 味中药食材，支持按名称、性味归经搜索</li>
+            <li>搜索范围：名称 + 性味，避免描述文字误匹配</li>
+        </ul>
+
+        <h2><i class="fa-solid fa-clock"></i> 子午流注 · 顺时养生</h2>
+        <ul>
+            <li>12 时辰经络当令提示，自动高亮当前时辰</li>
+            <li>每5分钟自动刷新，告诉你每个时辰该做什么、避免什么</li>
+        </ul>
+
+        <h2><i class="fa-solid fa-calendar-days"></i> 节气养生 · 倒计时</h2>
+        <ul>
+            <li>24 节气养生建议（饮食、起居、民俗）</li>
+            <li>实时倒计时显示距下个节气还有多少天</li>
+        </ul>
+
+        <h2><i class="fa-solid fa-tree"></i> 四时养生</h2>
+        <ul>
+            <li>春夏秋冬四季养生指南，自动高亮当前季节</li>
+            <li>包含饮食、起居、情志全方位建议</li>
+        </ul>
+
+        <h2><i class="fa-solid fa-person-running"></i> 今日运动</h2>
+        <ul>
+            <li>八段锦、太极拳、五禽戏等传统养生运动，带详细步骤</li>
+            <li>每日随机推荐 2 项</li>
+        </ul>
+
+        <h2><i class="fa-solid fa-square-check"></i> 每日养生打卡</h2>
+        <ul>
+            <li>喝水、散步、泡脚等 12 项健康习惯，每日随机 6 项</li>
+            <li>状态自动保存到本地，次日自动重置</li>
+        </ul>
+
+        <h2><i class="fa-solid fa-clipboard-list"></i> 健康自测</h2>
+        <ul>
+            <li>涵盖睡眠、饮食、运动、心情、习惯、身体 6 大维度</li>
+            <li>每次随机 10 题，自动生成评分和建议</li>
+        </ul>
+
+        <h2><i class="fa-solid fa-hand-holding-heart"></i> 常用保健穴位</h2>
+        <ul>
+            <li>足三里、涌泉、合谷等 15 个穴位详解（位置、按法、功效）</li>
+            <li>每日随机展示 2 个</li>
+        </ul>
+
+        <h2><i class="fa-solid fa-wrench"></i> 其他功能</h2>
+        <ul>
+            <li><strong>字号调节：</strong>右上角小/中/大三档切换，自动保存偏好</li>
+            <li><strong>回到顶部：</strong>滚动超过200px 右下角出现，一键返回顶部</li>
+            <li><strong>养生名言：</strong>每日随机养生格言，可点击刷新换一句</li>
+            <li><strong>养生网站推荐：</strong>轻壹健康、四季养生网、科普中国等权威站点</li>
+        </ul>
+
+        <p style="margin-top:20px; padding-top:16px; border-top:1px solid #e8e0d8; font-size:0.8rem; color:#9a8a7a;">
+            <i class="fa-solid fa-circle-info"></i> 本站内容仅供参考，不构成医疗建议 · 如有不适请及时就医
+        </p>
+    </div>
+</div>
 
 <!-- ==================== 页脚 ==================== -->
 <footer class="footer">
@@ -2479,6 +2602,17 @@
         // ---------- 工具函数：滚动到顶部 ----------
         window.scrollToTop = function() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // ---------- 说明文档弹窗 ----------
+        window.showDoc = function() {
+            document.getElementById('docOverlay').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        };
+        window.closeDoc = function(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('docOverlay').classList.remove('show');
+            document.body.style.overflow = '';
         };
 
     })();
