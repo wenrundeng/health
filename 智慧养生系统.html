@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes">
+    <title>专属智慧养生系统</title>
+    <!-- Font Awesome 6 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* ===== 全局重置与基础样式 ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: #f5f0eb;  /* 暖米白底 */
+            color: #3d3d3d;
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+        /* 滚动条美化 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f0ebe5; }
+        ::-webkit-scrollbar-thumb { background: #b8a99a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9a8b7a; }
+
+        /* ===== 工具类 ===== */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .flex-center { display: flex; align-items: center; justify-content: center; }
+        .text-center { text-align: center; }
+        .gap-12 { gap: 12px; }
+        .gap-20 { gap: 20px; }
+        .mt-20 { margin-top: 20px; }
+        .mb-20 { margin-bottom: 20px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+        /* ===== 卡片样式 ===== */
+        .card {
+            background: #fffffffa;
+            border-radius: 20px;
+            padding: 28px 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.10); }
+        .card-title {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 1.25rem; font-weight: 600;
+            color: #3a7d5e;  /* 松绿 */
+            margin-bottom: 16px; padding-bottom: 10px;
+            border-bottom: 2px solid #e8e0d8;
+        }
+        .card-title i { font-size: 1.3rem; }
+
+        /* ===== 顶部导航 ===== */
+        .top-header {
+            background: linear-gradient(135deg, #3a7d5e 0%, #2d6b4e 100%);
+            color: #fff; padding: 14px 0;
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 16px rgba(42, 99, 71, 0.25);
+        }
+        .top-header .container { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .top-header .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: 1px; }
+        .top-header .logo i { margin-right: 8px; }
+        .top-header .sub { font-size: 0.85rem; opacity: 0.85; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        /* ===== 格言模块 ===== */
+        .quote-bar {
+            background: #fff8f0;
+            border-left: 4px solid #c8a87c;
+            padding: 14px 20px; margin: 20px 0;
+            border-radius: 0 12px 12px 0;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            font-size: 1.05rem; color: #6b5840;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .quote-bar i { color: #c8a87c; font-size: 1.4rem; }
+        .quote-bar .quote-text { flex: 1; font-style: italic; }
+        .quote-bar .refresh-btn {
+            background: none; border: 1px solid #dac8b0;
+            border-radius: 50%; width: 36px; height: 36px;
+            cursor: pointer; color: #8a7a6a; font-size: 1rem;
+            transition: all 0.2s; flex-shrink: 0;
+        }
+        .quote-bar .refresh-btn:hover { background: #dac8b0; color: #fff; }
+
+        /* ===== 今日养生头栏 ===== */
+        .today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .today-date { display: flex; flex-direction: column; gap: 4px; }
+        .today-date .day { font-size: 2.2rem; font-weight: 700; color: #3a3a3a; line-height: 1.2; }
+        .today-date .lunar { font-size: 1rem; color: #8a7a6a; }
+        .today-tip {
+            background: #f0f8f0; border-radius: 14px;
+            padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+        }
+        .today-tip i { font-size: 1.6rem; color: #3a7d5e; }
+        .today-tip .tip-text { font-size: 0.95rem; color: #3d5a3d; }
+        .today-tip .tip-text strong { display: block; font-size: 1rem; margin-bottom: 2px; }
+
+        /* ===== 健康指标看板 ===== */
+        .health-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+        .health-item {
+            background: #fafaf7; border-radius: 14px; padding: 16px 12px;
+            text-align: center; border: 1px solid #eae5df;
+            transition: background 0.2s;
+        }
+        .health-item:hover { background: #f3f7f0; }
+        .health-item .icon { font-size: 1.6rem; margin-bottom: 6px; }
+        .health-item .label { font-size: 0.9rem; color: #8a7a6a; }
+        .health-item .value { font-size: 1.4rem; font-weight: 700; color: #3a5a3a; margin: 4px 0; }
+        .health-item .range { font-size: 0.8rem; color: #a09080; }
+        .health-item .tip { font-size: 0.78rem; color: #6a8a6a; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e0d8d0; }
+
+        /* ===== 四时养生 ===== */
+        .season-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+        .season-tab {
+            padding: 8px 22px; border-radius: 30px; border: 2px solid #d5d0c8;
+            background: transparent; font-size: 1rem; font-weight: 500;
+            cursor: pointer; transition: all 0.25s; color: #5a5a5a;
+        }
+        .season-tab:hover { border-color: #8aba9a; }
+        .season-tab.active { background: #3a7d5e; color: #fff; border-color: #3a7d5e; }
+        .season-content { display: none; animation: fadeUp 0.4s ease; }
+        .season-content.active { display: block; }
+        .season-content ul { padding-left: 20px; }
+        .season-content li { margin-bottom: 6px; font-size: 0.95rem; }
+
+        /* ===== 食谱推荐 ===== */
+        .recipe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+        .recipe-card {
+            background: #fafaf5; border-radius: 16px; padding: 18px;
+            border: 1px solid #eae5df; transition: box-shadow 0.2s;
+        }
+        .recipe-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+        .recipe-card .r-name { font-size: 1.1rem; font-weight: 600; color: #3a5a3a; }
+        .recipe-card .r-effect {
+            display: inline-block; background: #e8f0e0; color: #4a7a4a;
+            font-size: 0.8rem; padding: 2px 10px; border-radius: 20px; margin: 6px 0 8px;
+        }
+        .recipe-card .r-detail { font-size: 0.9rem; color: #6a6a6a; line-height: 1.6; }
+
+        /* ===== 穴位图区 ===== */
+        .acupoint-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .acupoint-card {
+            display: flex; gap: 14px; align-items: flex-start;
+            background: #f8f6f0; border-radius: 14px; padding: 16px;
+            border: 1px solid #e8e0d8;
+        }
+        .acupoint-card .icon-wrap {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: linear-gradient(135deg, #d4e8d0, #b8d8b0);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; color: #3a7d5e; flex-shrink: 0;
+        }
+        .acupoint-card .info .name { font-size: 1.05rem; font-weight: 600; color: #3a5a3a; }
+        .acupoint-card .info .method { font-size: 0.9rem; color: #6a6a6a; margin-top: 4px; }
+
+        /* ===== 每日打卡 ===== */
+        .checkin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+        .checkin-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 14px; border-radius: 12px;
+            background: #f8f6f0; border: 2px solid transparent;
+            cursor: pointer; transition: all 0.25s; user-select: none;
+        }
+        .checkin-item:hover { border-color: #c8dcc0; }
+        .checkin-item.checked { background: #e8f5e0; border-color: #8aba9a; }
+        .checkin-item input { display: none; }
+        .checkin-item .ck-icon { font-size: 1.3rem; color: #b8a8a0; transition: color 0.2s; }
+        .checkin-item.checked .ck-icon { color: #3a7d5e; }
+        .checkin-item .ck-label { font-size: 0.95rem; color: #5a5a5a; }
+        .checkin-item.checked .ck-label { color: #3a5a3a; font-weight: 500; }
+
+        /* ===== 养生资料库 PDF ===== */
+        .pdf-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .pdf-item {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px 16px; border-radius: 12px;
+            background: #f8f6f0; border: 1px solid #e0d8d0;
+            text-decoration: none; color: #3d3d3d; transition: all 0.2s;
+        }
+        .pdf-item:hover { background: #f0f5ec; border-color: #8aba9a; }
+        .pdf-item .pdf-icon { font-size: 1.8rem; color: #d46060; }
+        .pdf-item .pdf-info { flex: 1; }
+        .pdf-item .pdf-info .name { font-size: 0.95rem; font-weight: 500; }
+        .pdf-item .pdf-info .desc { font-size: 0.78rem; color: #9a8a7a; }
+        .pdf-item .pdf-action { font-size: 0.85rem; color: #3a7d5e; white-space: nowrap; }
+
+        /* ===== 节气养生详情 ===== */
+        .solar-term { display: flex; gap: 20px; align-items: flex-start; }
+        .solar-term .st-badge { text-align: center; flex-shrink: 0; }
+        .solar-term .st-badge .st-name { font-size: 1.6rem; font-weight: 700; color: #3a7d5e; line-height: 1.2; }
+        .solar-term .st-badge .st-date { font-size: 0.8rem; color: #9a8a7a; }
+        .solar-term .st-detail { flex: 1; }
+        .solar-term .st-detail p { font-size: 0.92rem; color: #5a5a5a; margin-bottom: 8px; }
+        .solar-term .st-detail .st-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+        .solar-term .st-detail .st-tags span { background: #e8f0e0; color: #4a7a4a; padding: 2px 12px; border-radius: 20px; font-size: 0.8rem; }
+
+        /* ===== 今日运动 ===== */
+        .exercise-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .exercise-card { background: #f8f6f0; border-radius: 14px; padding: 16px; border: 1px solid #eae5df; }
+        .exercise-card .ex-name { font-size: 1.05rem; font-weight: 600; color: #3a5a3a; margin-bottom: 8px; }
+        .exercise-card .ex-name i { margin-right: 6px; }
+        .exercise-card .ex-steps { font-size: 0.88rem; color: #5a5a5a; line-height: 1.8; padding-left: 24px; margin-top: 4px; }
+        .exercise-card .ex-steps li { margin-bottom: 6px; }
+
+        /* ===== 中药食材百科 ===== */
+        .herb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+        .herb-card { background: #fafaf5; border-radius: 14px; padding: 16px; border: 1px solid #eae5df; }
+        .herb-card .h-name { font-size: 1.05rem; font-weight: 600; color: #3a5a3a; margin-bottom: 4px; }
+        .herb-card .h-name i { margin-right: 6px; }
+        .herb-card .h-props { font-size: 0.82rem; color: #9a8a7a; margin-bottom: 6px; }
+        .herb-card .h-desc { font-size: 0.88rem; color: #5a5a5a; line-height: 1.6; }
+        .herb-card .h-tip { font-size: 0.82rem; color: #6a8a6a; background: #eef5ea; padding: 4px 10px; border-radius: 10px; margin-top: 6px; display: inline-block; }
+        .herb-search { width:100%; padding: 10px 16px; border-radius: 30px; border: 2px solid #e0d8d0; font-size:0.95rem; outline:none; transition:border 0.2s; margin-bottom:16px; box-sizing:border-box; }
+        .herb-search:focus { border-color: #8aba9a; }
+        .herb-search::placeholder { color: #b0a89a; }
+
+        /* ===== 子午流注时辰表 ===== */
+        .meridian-clock { display: grid; grid-template-columns: repeat(6,1fr); gap: 10px; }
+        .meridian-clock .mp { background:#fafaf5; border-radius:12px; padding:12px; border:2px solid #eae5df; text-align:center; transition: all 0.3s; cursor:default; }
+        .meridian-clock .mp.active { border-color:#3a7d5e; background:#e8f5e0; box-shadow:0 0 0 3px rgba(58,125,94,0.15); transform:scale(1.02); }
+        .meridian-clock .mp .mp-time { font-size:0.78rem; color:#9a8a7a; }
+        .meridian-clock .mp .mp-name { font-size:1.1rem; font-weight:700; color:#3a3a3a; margin:4px 0 2px; }
+        .meridian-clock .mp .mp-organ { font-size:0.88rem; color:#3a7d5e; font-weight:500; }
+        .meridian-clock .mp .mp-do { font-size:0.78rem; color:#6a6a5a; margin-top:4px; line-height:1.4; }
+        .meridian-now { margin-top:12px; padding:12px 16px; background:#f0f8f0; border-radius:30px; text-align:center; font-size:0.95rem; color:#3a5a3a; border:1px solid #d0e8d0; }
+
+        /* ===== 健康自测 ===== */
+        .quiz-box { max-width: 600px; margin: 0 auto; }
+        .quiz-progress { display: flex; gap: 4px; margin-bottom: 18px; }
+        .quiz-progress .qp { height: 6px; flex: 1; border-radius: 3px; background: #e0d8d0; transition: background 0.3s; }
+        .quiz-progress .qp.done { background: #8aba9a; }
+        .quiz-progress .qp.active { background: #3a7d5e; }
+        .quiz-q { font-size: 1.1rem; font-weight: 500; color: #3a3a3a; margin-bottom: 14px; }
+        .quiz-opts { display: grid; gap: 10px; margin-bottom: 16px; }
+        .quiz-opts label {
+            display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+            border-radius: 12px; border: 2px solid #e0d8d0; background: #fafaf7;
+            cursor: pointer; transition: all 0.2s; font-size: 0.95rem;
+        }
+        .quiz-opts label:hover { border-color: #8aba9a; background: #f0f8f0; }
+        .quiz-opts label input[type="radio"] { accent-color: #3a7d5e; width: 18px; height: 18px; flex-shrink: 0; }
+        .quiz-opts label.selected { border-color: #3a7d5e; background: #e8f5e0; }
+        .quiz-actions { display: flex; gap: 10px; justify-content: center; margin-top: 6px; }
+        .quiz-btn {
+            padding: 10px 32px; border-radius: 30px; border: none;
+            font-size: 1rem; cursor: pointer; transition: all 0.2s;
+        }
+        .quiz-btn.primary { background: #3a7d5e; color: #fff; }
+        .quiz-btn.primary:hover { background: #2d6b4e; }
+        .quiz-btn.secondary { background: #e0d8d0; color: #5a5a5a; }
+        .quiz-btn.secondary:hover { background: #d0c8c0; }
+        .quiz-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .quiz-result { text-align: center; padding: 20px 0; }
+        .quiz-result .qr-score { font-size: 3rem; font-weight: 700; color: #3a7d5e; }
+        .quiz-result .qr-label { font-size: 1rem; color: #8a7a6a; margin: 4px 0 10px; }
+        .quiz-result .qr-advice { background: #f0f8f0; border-radius: 14px; padding: 16px; text-align: left; font-size: 0.92rem; line-height: 1.7; }
+        .quiz-result .qr-advice li { margin-bottom: 4px; list-style: none; }
+        .quiz-result .qr-advice li::before { content: '✓ '; color: #3a7d5e; }
+
+        /* ===== 提示工具 ===== */
+        .tip-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 0.8rem; color: #9a8a7a; background: #f0ece6;
+            padding: 6px 14px; border-radius: 20px; margin-top: 10px;
+        }
+        .tip-badge i { font-size: 0.85rem; }
+
+        /* ===== 动画 ===== */
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeUp 0.5s ease; }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            html { font-size: 15px; }
+            .container { padding: 0 14px; }
+            .card { padding: 20px 16px; }
+            .today-grid { grid-template-columns: 1fr; }
+            .health-grid { gap: 8px; grid-template-columns: repeat(2, 1fr); }
+            .health-item { padding: 12px 8px; }
+            .health-item .value { font-size: 1.2rem; }
+            .acupoint-grid { grid-template-columns: 1fr; }
+            .top-header .sub { display: none; }
+            .season-tabs { gap: 6px; }
+            .season-tab { padding: 6px 16px; font-size: 0.9rem; }
+            .checkin-grid { grid-template-columns: repeat(2, 1fr); }
+            .pdf-list { grid-template-columns: 1fr; }
+            .exercise-grid { grid-template-columns: 1fr; }
+            .solar-term { flex-direction: column; gap: 10px; }
+            .meridian-clock { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .meridian-clock { grid-template-columns: repeat(2, 1fr); }
+            html { font-size: 14px; }
+            .top-header .logo { font-size: 1.2rem; }
+            .today-date .day { font-size: 1.8rem; }
+            .recipe-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ===== 页脚 ===== */
+        .footer {
+            text-align: center; padding: 30px 20px;
+            color: #9a8a7a; font-size: 0.85rem;
+            border-top: 1px solid #e0d8d0; margin-top: 30px;
+        }
+        .footer .fa-heart { color: #d46060; }
+
+        /* 网格系统辅助 */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        /* ===== 回到顶部按钮 ===== */
+        .back-to-top {
+            position: fixed; bottom: 30px; right: 30px; z-index: 999;
+            width: 48px; height: 48px; border-radius: 50%;
+            background: #3a7d5e; color: #fff; border: none;
+            font-size: 1.3rem; cursor: pointer;
+            box-shadow: 0 4px 16px rgba(42,99,71,0.3);
+            transition: all 0.3s; opacity: 0; visibility: hidden;
+            transform: translateY(10px);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .back-to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .back-to-top:hover { background: #2d6b4e; transform: translateY(-3px); }
+
+        /* ===== 字号调节 ===== */
+        .font-controls {
+            display: flex; align-items: center; gap: 2px;
+            background: rgba(255,255,255,0.15); border-radius: 20px; padding: 2px;
+        }
+        .font-controls button {
+            padding: 4px 12px; border: none; background: transparent;
+            cursor: pointer; font-size: 0.82rem; color: rgba(255,255,255,0.7);
+            border-radius: 18px; transition: all 0.2s; font-weight: 500;
+        }
+        .font-controls button:hover { color: #fff; }
+        .font-controls button.active { background: rgba(255,255,255,0.25); color: #fff; }
+        html.font-small { font-size: 14px; }
+        html.font-medium { font-size: 16px; }
+        html.font-large { font-size: 18px; }
+
+        /* ===== 食谱标签 ===== */
+        .recipe-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+        .recipe-tag {
+            padding: 4px 14px; border-radius: 20px; border: 1px solid #d5d0c8;
+            background: transparent; font-size: 0.82rem; cursor: pointer;
+            transition: all 0.2s; color: #6a6a6a;
+        }
+        .recipe-tag:hover { border-color: #8aba9a; color: #3a7d5e; }
+        .recipe-tag.active { background: #3a7d5e; color: #fff; border-color: #3a7d5e; }
+        .recipe-card .r-tags { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0 8px; }
+        .recipe-card .r-tags span {
+            background: #e8f0e0; color: #4a7a4a;
+            font-size: 0.72rem; padding: 1px 8px; border-radius: 10px;
+        }
+
+        /* ===== 节气倒计时 ===== */
+        .st-countdown {
+            margin-top: 10px; padding: 10px 16px;
+            background: #f0f8f0; border-radius: 12px;
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.9rem; color: #3a5a3a;
+            border: 1px solid #d0e8d0;
+        }
+        .st-countdown i { color: #3a7d5e; font-size: 1.1rem; }
+        .st-countdown .cd-num {
+            font-size: 1.3rem; font-weight: 700; color: #3a7d5e;
+            margin: 0 2px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== 顶部导航 ==================== -->
+<header class="top-header">
+    <div class="container">
+        <div class="logo">
+            <i class="fa-solid fa-leaf"></i> 智慧养生
+        </div>
+        <div class="sub">
+            <span><i class="fa-solid fa-clock"></i> 健康小管家</span>
+            <div class="font-controls" id="fontControls">
+                <button data-size="0" title="小号字体">小</button>
+                <button data-size="1" class="active" title="中号字体">中</button>
+                <button data-size="2" title="大号字体">大</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container" style="padding-bottom: 20px;">
+
+    <!-- ==================== 养生名言 ==================== -->
+    <div class="quote-bar" id="quoteBar">
+        <i class="fa-solid fa-quote-left"></i>
+        <span class="quote-text" id="quoteText">"养生之道，常欲小劳，但莫大疲及强所不能堪耳。"</span>
+        <button class="refresh-btn" onclick="refreshQuote()" title="换一句">
+            <i class="fa-solid fa-rotate"></i>
+        </button>
+    </div>
+
+    <!-- ==================== 今日养生头栏 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-sun"></i> 今日养生</div>
+        <div class="today-grid">
+            <div class="today-date">
+                <div class="day" id="todayDate"></div>
+                <div class="lunar" id="todayLunar">农历 <span id="lunarText">四月初三</span></div>
+                <div style="margin-top:8px; font-size:0.9rem; color:#8a7a6a;">
+                    <i class="fa-solid fa-calendar-check"></i> <span id="yiText">宜：静心养神、清淡饮食</span>
+                </div>
+            </div>
+            <div class="today-tip">
+                <i class="fa-solid fa-bell"></i>
+                <div class="tip-text">
+                    <strong><span id="focusTitle">今日养生重点</span></strong>
+                    <span id="focusDesc">春夏之交，注意养心，饮食清淡，适量运动。</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 子午流注时辰表 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-clock"></i> 子午流注 · 顺时养生</div>
+        <div class="meridian-clock" id="meridianClock"></div>
+        <div id="meridianNow" class="meridian-now"></div>
+    </section>
+
+    <!-- ==================== 节气养生详情 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-calendar-days"></i> 节气养生 · 顺天应时</div>
+        <div class="solar-term" id="solarTermBox"></div>
+        <div class="st-countdown" id="solarCountdown"></div>
+    </section>
+
+    <!-- ==================== 四时养生 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-tree"></i> 四时养生 · 顺时而养</div>
+        <div class="season-tabs" id="seasonTabs">
+            <button class="season-tab active" data-season="spring">🌱 春</button>
+            <button class="season-tab" data-season="summer">🌻 夏</button>
+            <button class="season-tab" data-season="autumn">🍂 秋</button>
+            <button class="season-tab" data-season="winter">❄️ 冬</button>
+        </div>
+
+        <div class="season-content active" id="s-spring">
+            <p style="font-size:1rem; font-weight:500; color:#3a7d5e;"><i class="fa-solid fa-seedling"></i> 春季养肝 · 生发阳气</p>
+            <ul>
+                <li><strong>饮食：</strong>多吃辛甘发散之品，如韭菜、香椿、春笋、菠菜。少食酸涩。</li>
+                <li><strong>起居：</strong>夜卧早起，舒展形体，多到户外踏青。</li>
+                <li><strong>情志：</strong>保持心情舒畅，避免抑郁恼怒。</li>
+                <li><strong>推荐：</strong>枸杞菊花茶清肝明目；红枣小米粥养胃。</li>
+            </ul>
+        </div>
+        <div class="season-content" id="s-summer">
+            <p style="font-size:1rem; font-weight:500; color:#c07040;"><i class="fa-solid fa-sun"></i> 夏季养心 · 清热解暑</p>
+            <ul>
+                <li><strong>饮食：</strong>清淡为主，多吃苦瓜、冬瓜、绿豆、西瓜。补充水分。</li>
+                <li><strong>起居：</strong>晚睡早起，适当午休（30-60分钟）。</li>
+                <li><strong>情志：</strong>心静自然凉，避免烦躁发怒。</li>
+                <li><strong>推荐：</strong>绿豆汤解暑；莲子百合粥养心安神。</li>
+            </ul>
+        </div>
+        <div class="season-content" id="s-autumn">
+            <p style="font-size:1rem; font-weight:500; color:#b08040;"><i class="fa-solid fa-wheat-awn"></i> 秋季养肺 · 滋阴润燥</p>
+            <ul>
+                <li><strong>饮食：</strong>多食滋阴润肺之品，如梨、银耳、百合、山药、莲藕。</li>
+                <li><strong>起居：</strong>早卧早起，收敛神气，注意保暖。</li>
+                <li><strong>情志：</strong>保持平和，多晒太阳防秋悲。</li>
+                <li><strong>推荐：</strong>冰糖雪梨润肺；银耳羹滋阴养颜。</li>
+            </ul>
+        </div>
+        <div class="season-content" id="s-winter">
+            <p style="font-size:1rem; font-weight:500; color:#5080a0;"><i class="fa-solid fa-snowflake"></i> 冬季养肾 · 藏精固本</p>
+            <ul>
+                <li><strong>饮食：</strong>温补为主，多吃羊肉、牛肉、黑芝麻、核桃、萝卜。</li>
+                <li><strong>起居：</strong>早卧晚起，避寒就温，睡前泡脚。</li>
+                <li><strong>情志：</strong>藏神静气，避免过度操劳。</li>
+                <li><strong>推荐：</strong>当归生姜羊肉汤温补；黑豆粥补肾。</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ==================== 每日养生活动打卡 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-square-check"></i> 每日养生打卡 · 今天做了吗？</div>
+        <div class="checkin-grid" id="checkinGrid"></div>
+        <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:0.9rem; color:#8a7a6a;">
+                <i class="fa-solid fa-star"></i> 已完成 <span id="checkinCount">0</span> / 6 项
+            </span>
+            <button onclick="resetCheckin()" style="background:none; border:1px solid #d5d0c8; border-radius:20px; padding:6px 16px; font-size:0.85rem; cursor:pointer; color:#8a7a6a;">
+                <i class="fa-solid fa-arrows-rotate"></i> 重置
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== 健康指标看板 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-heart-pulse"></i> 健康指标小贴士</div>
+        <div class="health-grid" id="healthGrid">
+            <div class="health-item">
+                <div class="icon" style="color:#c04040;"><i class="fa-solid fa-droplet"></i></div>
+                <div class="label">血压</div>
+                <div class="value">120 / 80</div>
+                <div class="range">理想参考值</div>
+                <div class="tip"><i class="fa-solid fa-circle-check"></i> 建议低盐低脂饮食</div>
+            </div>
+            <div class="health-item">
+                <div class="icon" style="color:#4a80b0;"><i class="fa-solid fa-flask"></i></div>
+                <div class="label">空腹血糖</div>
+                <div class="value">3.9 - 6.1</div>
+                <div class="range">mmol/L</div>
+                <div class="tip"><i class="fa-solid fa-circle-check"></i> 餐后2h < 7.8 为宜</div>
+            </div>
+            <div class="health-item">
+                <div class="icon" style="color:#c07050;"><i class="fa-solid fa-heart"></i></div>
+                <div class="label">静息心率</div>
+                <div class="value">60 - 100</div>
+                <div class="range">次/分钟</div>
+                <div class="tip"><i class="fa-solid fa-circle-check"></i> 静息状态测量最准</div>
+            </div>
+            <div class="health-item">
+                <div class="icon" style="color:#b08040;"><i class="fa-solid fa-vial"></i></div>
+                <div class="label">总胆固醇</div>
+                <div class="value">2.8 - 5.2</div>
+                <div class="range">mmol/L</div>
+                <div class="tip"><i class="fa-solid fa-circle-check"></i> 低密度脂蛋白 < 3.4 为宜</div>
+            </div>
+            <div class="health-item">
+                <div class="icon" style="color:#a06080;"><i class="fa-solid fa-flask"></i></div>
+                <div class="label">血尿酸</div>
+                <div class="value">150 - 420</div>
+                <div class="range">μmol/L</div>
+                <div class="tip"><i class="fa-solid fa-circle-check"></i> 男性<420，女性<360</div>
+            </div>
+            <div class="health-item">
+                <div class="icon" style="color:#6090b0;"><i class="fa-solid fa-lungs"></i></div>
+                <div class="label">血氧饱和度</div>
+                <div class="value">95% - 100%</div>
+                <div class="range">理想范围</div>
+                <div class="tip"><i class="fa-solid fa-circle-check"></i> 低于 94% 建议就医</div>
+            </div>
+            <div class="health-item">
+                <div class="icon" style="color:#6a8a6a;"><i class="fa-solid fa-weight-scale"></i></div>
+                <div class="label">BMI 指数</div>
+                <div class="value">18.5 - 24</div>
+                <div class="range">理想范围</div>
+                <div class="tip"><i class="fa-solid fa-circle-check"></i> ≥24 超重，≥28 肥胖</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 今日运动推荐 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-person-running"></i> 今日运动 · 动出健康</div>
+        <div class="exercise-grid" id="exerciseGrid"></div>
+    </section>
+
+    <!-- ==================== 食疗食谱推荐 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-utensils"></i> 食疗食谱推荐 · 吃出健康</div>
+        <div class="recipe-tags" id="recipeTags"></div>
+        <div class="recipe-grid" id="recipeGrid"></div>
+        <div style="text-align:center; margin-top:14px;">
+            <button id="recipeExpandBtn" onclick="toggleRecipeExpand()" style="background:none; border:1px solid #d5d0c8; border-radius:20px; padding:6px 20px; font-size:0.85rem; cursor:pointer; color:#8a7a6a; transition:all 0.2s;" onmouseover="this.style.borderColor='#8aba9a';this.style.color='#3a7d5e'" onmouseout="this.style.borderColor='#d5d0c8';this.style.color='#8a7a6a'">
+                <i class="fa-solid fa-chevron-down"></i> 展开全部
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== 中医穴位图区 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-hand-holding-heart"></i> 常用保健穴位 · 每天按一按</div>
+        <div class="acupoint-grid" id="acupointGrid"></div>
+    </section>
+
+    <!-- ==================== 中药食材百科 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-mortar-pestle"></i> 中药食材百科 · 知食养身</div>
+        <input class="herb-search" id="herbSearch" type="text" placeholder="搜索药材或食材名称、功效…">
+        <div class="herb-grid" id="herbGrid"></div>
+        <div id="herbCount" style="margin-top:10px;font-size:0.85rem;color:#9a8a7a;text-align:center;"></div>
+    </section>
+
+    <!-- ==================== 健康自测小问卷 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-clipboard-list"></i> 健康自测 · 了解身体</div>
+        <div class="quiz-box" id="quizBox">
+            <div class="quiz-progress" id="quizProgress"></div>
+            <div class="quiz-q" id="quizQ"></div>
+            <div class="quiz-opts" id="quizOpts"></div>
+            <div class="quiz-actions" id="quizActions"></div>
+        </div>
+    </section>
+
+    <!-- ==================== 养生资料库 网站推荐 ==================== -->
+    <section class="card fade-in mb-20">
+        <div class="card-title"><i class="fa-solid fa-globe"></i> 养生网站推荐</div>
+        <p style="font-size:0.9rem; color:#8a7a6a; margin-bottom:14px;">
+            <i class="fa-solid fa-circle-info"></i> 点击下方链接访问权威养生网站，获取更多健康知识
+        </p>
+        <div class="pdf-list">
+            <a href="https://www.cndoct.com/" class="pdf-item" target="_blank" rel="noopener" title="轻壹健康">
+                <span class="pdf-icon" style="color:#3a7d5e;"><i class="fa-solid fa-leaf"></i></span>
+                <span class="pdf-info">
+                    <span class="name">🌿 轻壹健康</span>
+                    <span class="desc">中医养生知识 · 膳食食谱 · 穴位经络</span>
+                </span>
+                <span class="pdf-action"><i class="fa-solid fa-arrow-up-right-from-square"></i> 打开</span>
+            </a>
+            <a href="https://www.sijiys.net/" class="pdf-item" target="_blank" rel="noopener" title="四季养生网">
+                <span class="pdf-icon" style="color:#b08040;"><i class="fa-solid fa-calendar-days"></i></span>
+                <span class="pdf-info">
+                    <span class="name">🌸 四季养生网</span>
+                    <span class="desc">二十四节气养生 · 食疗食补 · 中医调理</span>
+                </span>
+                <span class="pdf-action"><i class="fa-solid fa-arrow-up-right-from-square"></i> 打开</span>
+            </a>
+            <a href="https://www.kepuchina.cn/" class="pdf-item" target="_blank" rel="noopener" title="科普中国">
+                <span class="pdf-icon" style="color:#b08040;"><i class="fa-solid fa-flask"></i></span>
+                <span class="pdf-info">
+                    <span class="name">🔬 科普中国</span>
+                    <span class="desc">中国科协主办 · 健康辟谣 · 生活百科</span>
+                </span>
+                <span class="pdf-action"><i class="fa-solid fa-arrow-up-right-from-square"></i> 打开</span>
+            </a>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.82rem; color:#9a8a7a; background:#f0ece6; padding:4px 12px; border-radius:20px;">
+                <i class="fa-solid fa-circle-check"></i> 以上为权威养生网站，可放心访问
+            </span>
+        </div>
+    </section>
+
+</main>
+
+<!-- ==================== 页脚 ==================== -->
+<footer class="footer">
+    <p>
+        <i class="fa-solid fa-heart"></i> 祝您身体健康，天天好心情！
+        <br>
+        <span style="font-size:0.78rem;">本站内容仅供参考，不构成医疗建议 · 如有不适请及时就医</span>
+    </p>
+</footer>
+
+<button class="back-to-top" id="backToTop" onclick="scrollToTop()" title="回到顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<!-- ==================== JavaScript ==================== -->
+<script>
+    (function() {
+        'use strict';
+
+        // ---------- 1. 养生名言库 ----------
+        const QUOTES = [
+            '"养生之道，常欲小劳，但莫大疲及强所不能堪耳。" —— 孙思邈',
+            '"上医治未病，中医治欲病，下医治已病。" —— 《黄帝内经》',
+            '"药补不如食补，食补不如睡补。" —— 中医谚语',
+            '"心静则神安，神安则身健。" —— 养生箴言',
+            '"饭后百步走，活到九十九。" —— 民间谚语',
+            '"早吃好，午吃饱，晚吃少。" —— 饮食养生',
+            '"春捂秋冻，不生杂病。" —— 四时养生谚语',
+            '"一夜好睡，精神百倍；彻夜难睡，浑身疲惫。" —— 睡眠养生',
+            '"笑一笑，十年少；愁一愁，白了头。" —— 情志养生',
+            '"冬吃萝卜夏吃姜，不劳医生开药方。" —— 食疗谚语',
+            '"正气存内，邪不可干。" —— 《黄帝内经》',
+            '"养生先养心，心宽病自退。" —— 中医养生'
+        ];
+
+        window.refreshQuote = function() {
+            const el = document.getElementById('quoteText');
+            if (!el) return;
+            const idx = Math.floor(Math.random() * QUOTES.length);
+            el.textContent = QUOTES[idx];
+            // 存入 localStorage 以便刷新后保持
+            try { localStorage.setItem('qz_quote_idx', idx); } catch(e) {}
+        };
+
+        // 恢复上次的名言或随机
+        (function initQuote() {
+            const el = document.getElementById('quoteText');
+            if (!el) return;
+            let idx;
+            try { idx = parseInt(localStorage.getItem('qz_quote_idx'), 10); } catch(e) {}
+            if (isNaN(idx) || idx < 0 || idx >= QUOTES.length) {
+                idx = Math.floor(Math.random() * QUOTES.length);
+            }
+            el.textContent = QUOTES[idx];
+        })();
+
+        // ---------- 2. 今日日期 ----------
+        (function initDate() {
+            const now = new Date();
+            const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+            const week = weekNames[now.getDay()];
+            const el = document.getElementById('todayDate');
+            if (el) el.textContent = `${year}年${month}月${day}日 星期${week}`;
+
+            // 农历示例（实际可接入 api 或使用 lunar-javascript 库）
+            const lunarDemo = [
+                '正月初一','正月初二','正月初三','正月初四','正月初五','正月初六','正月初七','正月初八','正月初九','正月初十',
+                '正月十一','正月十二','正月十三','正月十四','正月十五','正月十六','正月十七','正月十八','正月十九','正月二十',
+                '正月廿一','正月廿二','正月廿三','正月廿四','正月廿五','正月廿六','正月廿七','正月廿八','正月廿九','正月三十',
+                '二月初一','二月初二','二月初三','二月初四','二月初五','二月初六','二月初七','二月初八','二月初九','二月初十',
+                '二月十一','二月十二','二月十三','二月十四','二月十五','二月十六','二月十七','二月十八','二月十九','二月二十',
+                '二月廿一','二月廿二','二月廿三','二月廿四','二月廿五','二月廿六','二月廿七','二月廿八','二月廿九',
+                '三月初一','三月初二','三月初三','三月初四','三月初五','三月初六','三月初七','三月初八','三月初九','三月初十',
+                '三月十一','三月十二','三月十三','三月十四','三月十五','三月十六','三月十七','三月十八','三月十九','三月二十',
+                '三月廿一','三月廿二','三月廿三','三月廿四','三月廿五','三月廿六','三月廿七','三月廿八','三月廿九','三月三十',
+                '四月初一','四月初二','四月初三','四月初四','四月初五','四月初六','四月初七','四月初八','四月初九','四月初十',
+                '四月十一','四月十二','四月十三','四月十四','四月十五','四月十六','四月十七','四月十八','四月十九','四月二十',
+                '四月廿一','四月廿二','四月廿三','四月廿四','四月廿五','四月廿六','四月廿七','四月廿八','四月廿九','四月三十',
+            ];
+            // 简单模拟：用一年第几天映射到数组中近似值
+            const start = new Date(year, 0, 0);
+            const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+            const idx = diff % lunarDemo.length;
+            const lunarEl = document.getElementById('lunarText');
+            if (lunarEl) lunarEl.textContent = lunarDemo[idx] || '四月初三';
+
+            // 今日养生重点（按日期轮换）
+            const focuses = [
+                { title: '今日养生重点', desc: '春夏之交，注意养心，饮食清淡，适量运动。' },
+                { title: '☀️ 宜户外活动', desc: '天气晴好时适户外晒太阳，补充维生素D，强健骨骼。' },
+                { title: '💧 记得多喝水', desc: '晨起一杯温水，全天少量多次饮水，促进代谢。' },
+                { title: '😊 保持好心情', desc: '多和家人聊天，听听音乐，心情好百病不侵。' },
+                { title: '🥦 多吃彩色蔬果', desc: '不同颜色的蔬果含有不同的营养素，搭配吃更健康。' },
+            ];
+            const fi = diff % focuses.length;
+            const ft = document.getElementById('focusTitle');
+            const fd = document.getElementById('focusDesc');
+            if (ft) ft.textContent = focuses[fi].title;
+            if (fd) fd.textContent = focuses[fi].desc;
+
+            // 今日宜忌
+            const yiList = [
+                '宜：静心养神、清淡饮食',
+                '宜：早睡早起、户外散步',
+                '宜：多喝温水、泡脚按摩',
+                '宜：社交聊天、听音乐',
+                '宜：适度锻炼、补充维C',
+            ];
+            const yiEl = document.getElementById('yiText');
+            if (yiEl) yiEl.textContent = yiList[diff % yiList.length];
+        })();
+
+        // ---------- 3. 四时养生选项卡 + 自动激活当前季节 ----------
+        (function initSeason() {
+            const tabs = document.querySelectorAll('.season-tab');
+            const now = new Date();
+            const m = now.getMonth() + 1;
+            const seasonMap = { 3:'spring',4:'spring',5:'spring', 6:'summer',7:'summer',8:'summer', 9:'autumn',10:'autumn',11:'autumn', 12:'winter',1:'winter',2:'winter' };
+            const current = seasonMap[m] || 'spring';
+
+            tabs.forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.season === current);
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelectorAll('.season-content').forEach(c => c.classList.remove('active'));
+                    const target = document.getElementById('s-' + this.dataset.season);
+                    if (target) target.classList.add('active');
+                });
+            });
+            // 激活当前季节内容
+            document.querySelectorAll('.season-content').forEach(c => c.classList.remove('active'));
+            const target = document.getElementById('s-' + current);
+            if (target) target.classList.add('active');
+        })();
+
+        // ================================================================
+        //  DATA POOLS (每日随机内容)
+        // ================================================================
+
+        // ---------- 食谱库 ----------
+        const RECIPES = [
+            { icon:'fa-solid fa-bowl-food', color:'#3a7d5e', name:'山药红枣小米粥', effect:'健脾养胃 · 补气安神',
+              detail:'<strong>材料：</strong>山药100g、红枣8颗、小米50g、枸杞少许。<br><strong>做法：</strong>小米洗净，山药去皮切块，红枣去核。水开后下小米、山药、红枣，小火熬30分钟，撒入枸杞再煮5分钟即可。<br><strong>适合：</strong>脾胃虚弱、睡眠不佳的中老年人。' },
+            { icon:'fa-solid fa-fish', color:'#4a80b0', name:'清蒸鲈鱼', effect:'补脑益智 · 易消化',
+              detail:'<strong>材料：</strong>鲈鱼1条、葱姜丝、蒸鱼豉油。<br><strong>做法：</strong>鲈鱼洗净两面划刀，塞入姜片葱段。水开后上锅蒸8-10分钟，倒掉盘中汤汁，铺葱姜丝，淋上蒸鱼豉油，浇一勺热油即可。<br><strong>适合：</strong>高蛋白低脂肪，易消化吸收。' },
+            { icon:'fa-solid fa-carrot', color:'#d08040', name:'木耳炒山药', effect:'清血管 · 润肠道',
+              detail:'<strong>材料：</strong>黑木耳（泡发）100g、山药150g、胡萝卜半根、蒜末。<br><strong>做法：</strong>山药、胡萝卜切片，木耳撕小朵。热锅少油，爆香蒜末，下山药胡萝卜翻炒2分钟，加木耳再炒2分钟，加盐调味即可。<br><strong>适合：</strong>适合三高人群及便秘者。' },
+            { icon:'fa-solid fa-drumstick-bite', color:'#b06040', name:'当归生姜羊肉汤', effect:'温补驱寒 · 益气养血',
+              detail:'<strong>材料：</strong>羊肉300g、当归15g、生姜20g、黄芪10g、红枣5颗。<br><strong>做法：</strong>羊肉焯水去浮沫，捞出与当归、生姜、黄芪、红枣一同入锅，加足量水，大火烧开转小火炖1.5小时，加盐调味。<br><strong>适合：</strong>怕冷、气血不足的秋冬进补。' },
+            { icon:'fa-solid fa-seedling', color:'#6a9a6a', name:'银耳百合莲子羹', effect:'滋阴润肺 · 养心安神',
+              detail:'<strong>材料：</strong>银耳半朵、百合20g、莲子20g、枸杞少许、冰糖适量。<br><strong>做法：</strong>银耳泡发撕碎，莲子去心。所有材料入锅加水，大火烧开转小火炖40分钟至银耳出胶，加冰糖调味。<br><strong>适合：</strong>干咳少痰、心烦失眠者。' },
+            { icon:'fa-solid fa-mug-saucer', color:'#a08050', name:'枸杞菊花茶 + 红枣糕', effect:'清肝明目 · 气血双补',
+              detail:'<strong>茶：</strong>枸杞10粒、菊花5朵，沸水冲泡代茶饮。<br><strong>糕：</strong>红枣去核蒸熟捣泥，与糯米粉、牛奶揉匀，蒸20分钟切块。<br><strong>适合：</strong>用眼过度、面色萎黄者。' },
+            { icon:'fa-solid fa-pumpkin', color:'#d09030', name:'南瓜小米粥', effect:'养胃护胃 · 润肠通便',
+              detail:'<strong>材料：</strong>南瓜200g、小米50g、枸杞少许。<br><strong>做法：</strong>南瓜去皮切丁，小米洗净。水开后下小米和南瓜，小火熬25分钟，撒枸杞再煮3分钟即可。<br><strong>适合：</strong>胃酸过多、消化不良者。' },
+            { icon:'fa-solid fa-bowl-food', color:'#c06040', name:'西红柿牛腩汤', effect:'开胃消食 · 补中益气',
+              detail:'<strong>材料：</strong>牛腩300g、西红柿3个、土豆1个、姜片、葱段。<br><strong>做法：</strong>牛腩切块焯水，西红柿切块炒出汁。所有材料入锅加水，大火烧开转小火炖1小时，加土豆再炖20分钟，加盐调味。<br><strong>适合：</strong>食欲不振、体虚乏力者。' },
+            { icon:'fa-solid fa-bowl-food', color:'#4a8a6a', name:'蒜蓉西兰花炒虾仁', effect:'抗氧化 · 增强免疫',
+              detail:'<strong>材料：</strong>西兰花200g、虾仁150g、蒜末、姜片。<br><strong>做法：</strong>西兰花焯水1分钟。热锅少油爆香蒜末姜片，下虾仁炒变色，加西兰花翻炒1分钟，加盐调味。<br><strong>适合：</strong>需要补充优质蛋白和维生素的中老年人。' },
+            { icon:'fa-solid fa-egg', color:'#d0b040', name:'韭菜炒鸡蛋', effect:'温阳补肾 · 增进食欲',
+              detail:'<strong>材料：</strong>韭菜200g、鸡蛋3个、盐少许。<br><strong>做法：</strong>韭菜洗净切段，鸡蛋打散。热锅少油，先炒鸡蛋至定型盛出。再放少许油炒韭菜至变软，倒入鸡蛋翻炒均匀，加盐调味。<br><strong>适合：</strong>肾阳不足、腰膝酸软、食欲不佳者。' },
+            { icon:'fa-solid fa-fish', color:'#5080b0', name:'鲫鱼豆腐汤', effect:'补钙强骨 · 利水消肿',
+              detail:'<strong>材料：</strong>鲫鱼1条、嫩豆腐200g、姜片、葱段、枸杞少许。<br><strong>做法：</strong>鲫鱼两面煎至金黄，加足量开水、姜葱，大火煮10分钟至汤白。加入豆腐块再煮5分钟，撒枸杞加盐调味。<br><strong>适合：</strong>骨质疏松、需要补钙的中老年人。' },
+            { icon:'fa-solid fa-wheat-awn', color:'#a08030', name:'玉米须茶 + 蒸红薯', effect:'清热利湿 · 润肠通便',
+              detail:'<strong>茶：</strong>玉米须30g洗净，加水煮15分钟代茶饮。<br><strong>红薯：</strong>红薯洗净不去皮，上锅蒸20-25分钟至软糯。<br><strong>适合：</strong>水肿、血压偏高、便秘者。' },
+            { icon:'fa-solid fa-leaf', color:'#5a9a5a', name:'上汤娃娃菜', effect:'清淡爽口 · 补充维生素',
+              detail:'<strong>材料：</strong>娃娃菜2颗、皮蛋1个、火腿丁少许、蒜末、高汤。<br><strong>做法：</strong>娃娃菜对半切。热锅少油爆香蒜末，加入高汤烧开，放入娃娃菜煮3分钟，加入皮蛋丁火腿丁再煮2分钟，加盐调味。<br><strong>适合：</strong>食欲不振、需要清淡饮食者。' },
+            { icon:'fa-solid fa-mug-hot', color:'#7a9a6a', name:'红豆薏米粥', effect:'祛湿消肿 · 健脾养心',
+              detail:'<strong>材料：</strong>红豆50g、薏米50g、冰糖少许。<br><strong>做法：</strong>红豆和薏米提前浸泡4小时。入锅加水，大火烧开转小火煮40分钟至软烂，加冰糖调味。<br><strong>适合：</strong>体内湿气重、四肢浮肿、舌苔厚腻者。' },
+            { icon:'fa-solid fa-drumstick-bite', color:'#b08050', name:'香菇滑鸡粥', effect:'补气养血 · 增强免疫',
+              detail:'<strong>材料：</strong>鸡腿肉150g、香菇5朵、大米100g、姜丝。<br><strong>做法：</strong>大米洗净，鸡肉切丁用少许盐和淀粉腌10分钟。米入锅加水煮开后转小火，加入香菇片和姜丝煮20分钟，加入鸡丁再煮5分钟，加盐调味。<br><strong>适合：</strong>体弱多病、免疫力低下、术后恢复者。' },
+            { icon:'fa-solid fa-carrot', color:'#d06040', name:'莲藕排骨汤', effect:'清热凉血 · 补脾益肾',
+              detail:'<strong>材料：</strong>排骨300g、莲藕300g、花生50g、姜片。<br><strong>做法：</strong>排骨焯水，莲藕去皮切块。所有材料入锅加水，大火烧开转小火炖1小时，加盐调味。<br><strong>适合：</strong>秋冬干燥、口干舌燥、脾虚食少者。' },
+            { icon:'fa-solid fa-leaf', color:'#4a8a4a', name:'凉拌菠菜花生', effect:'补血养肝 · 润肠通便',
+              detail:'<strong>材料：</strong>菠菜300g、花生米50g、蒜末、生抽、香醋、香油。<br><strong>做法：</strong>菠菜焯水30秒捞出过凉挤干。花生米小火炒香。菠菜切段加花生米、蒜末、生抽、香醋、香油拌匀即可。<br><strong>适合：</strong>贫血、视力模糊、便秘者。' },
+            { icon:'fa-solid fa-seedling', color:'#6aaa6a', name:'丝瓜炒蛋', effect:'清热解暑 · 美容养颜',
+              detail:'<strong>材料：</strong>丝瓜1根、鸡蛋2个、蒜末。<br><strong>做法：</strong>丝瓜去皮切滚刀块，鸡蛋打散。热锅少油炒鸡蛋至定型盛出。爆香蒜末，下丝瓜翻炒至变软出水，倒入鸡蛋炒匀加盐。<br><strong>适合：</strong>夏季暑热、口干舌燥、皮肤干燥者。' },
+            { icon:'fa-solid fa-seedling', color:'#3a7a3a', name:'蒜蓉蒸茄子', effect:'清热活血 · 降脂降压',
+              detail:'<strong>材料：</strong>紫茄2条、蒜末、生抽、香油。<br><strong>做法：</strong>茄子切段上锅蒸10分钟至软，取出撕成条。蒜末用少许油爆香，加生抽香油调成汁，淋在茄子上即可。<br><strong>适合：</strong>高血脂、高血压者，清热解腻。' },
+            { icon:'fa-solid fa-bowl-food', color:'#b08060', name:'核桃芝麻糊', effect:'补脑益智 · 乌发润肠',
+              detail:'<strong>材料：</strong>核桃仁50g、黑芝麻50g、糯米30g、冰糖适量。<br><strong>做法：</strong>核桃和黑芝麻用干锅小火炒香，与泡好的糯米一同倒入豆浆机，加水打成糊，加冰糖调味。<br><strong>适合：</strong>记忆力减退、须发早白、便秘者。' },
+            { icon:'fa-solid fa-leaf', color:'#5a8a3a', name:'清炒芦笋', effect:'抗癌防衰 · 补充叶酸',
+              detail:'<strong>材料：</strong>芦笋300g、蒜末、盐少许。<br><strong>做法：</strong>芦笋切去老根，斜切成段，焯水1分钟。热锅少油爆香蒜末，下芦笋快速翻炒1分钟，加盐出锅。<br><strong>适合：</strong>需要补充叶酸和抗氧化营养的中老年人。' },
+            { icon:'fa-solid fa-fish', color:'#6090c0', name:'番茄龙利鱼', effect:'护心健脑 · 酸甜开胃',
+              detail:'<strong>材料：</strong>龙利鱼柳300g、西红柿2个、番茄酱少许、姜片。<br><strong>做法：</strong>鱼柳切块用料酒腌10分钟。西红柿炒出汁，加番茄酱和水烧开。下鱼块煮3分钟至熟，加盐调味。<br><strong>适合：</strong>食欲不振、需要保护心脑血管者。' },
+            { icon:'fa-solid fa-mug-hot', color:'#8a7a5a', name:'小米红枣糕', effect:'养胃健脾 · 补血养颜',
+              detail:'<strong>材料：</strong>小米100g、红枣10颗、面粉50g、鸡蛋1个、牛奶适量。<br><strong>做法：</strong>小米提前泡2小时沥干，红枣去核切碎。小米加鸡蛋牛奶打成糊，拌入面粉和红枣碎，倒入模具蒸20分钟。<br><strong>适合：</strong>脾胃虚弱、贫血、需要易消化点心者。' },
+            { icon:'fa-solid fa-carrot', color:'#d07030', name:'胡萝卜玉米排骨汤', effect:'护眼明目 · 补钙强身',
+              detail:'<strong>材料：</strong>排骨300g、胡萝卜2根、玉米2根、姜片。<br><strong>做法：</strong>排骨焯水，胡萝卜切块，玉米切段。所有材料入锅加水，大火烧开转小火炖1小时，加盐调味。<br><strong>适合：</strong>视力下降、骨质疏松、需要补充维生素A者。' },
+            { icon:'fa-solid fa-seedling', color:'#7aaa5a', name:'蒜蓉豆苗', effect:'清热利湿 · 护肝明目',
+              detail:'<strong>材料：</strong>豌豆苗300g、蒜末、盐少许。<br><strong>做法：</strong>豆苗洗净沥干。热锅少油爆香蒜末，大火下豆苗快速翻炒至变软即出锅，加少许盐。<br><strong>适合：</strong>春季养肝、用眼过度、需要清淡饮食者。' },
+            { icon:'fa-solid fa-egg', color:'#c0a040', name:'虾仁蒸水蛋', effect:'补充蛋白 · 易消化',
+              detail:'<strong>材料：</strong>鸡蛋3个、虾仁100g、温水、盐、葱花。<br><strong>做法：</strong>鸡蛋打散加1.5倍温水搅匀，过滤后倒入碗中。虾仁用料酒腌后铺在蛋液上。水开后上锅蒸8分钟，淋生抽撒葱花。<br><strong>适合：</strong>牙口不好、需要优质蛋白的老年人。' },
+            { icon:'fa-solid fa-bowl-food', color:'#4a7a5a', name:'冬瓜薏米老鸭汤', effect:'祛暑利湿 · 滋阴养胃',
+              detail:'<strong>材料：</strong>老鸭半只、冬瓜500g、薏米50g、姜片、陈皮1瓣。<br><strong>做法：</strong>鸭肉焯水，冬瓜带皮切大块。所有材料入锅加水，大火烧开转小火炖1.5小时，加盐调味。<br><strong>适合：</strong>夏季暑湿、口干舌燥、食欲不振者。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a3a', name:'醋溜白菜', effect:'开胃消食 · 通利肠胃',
+              detail:'<strong>材料：</strong>大白菜300g、干辣椒2个、蒜末、香醋、生抽。<br><strong>做法：</strong>白菜撕成小片。热锅少油爆香干辣椒蒜末，下白菜大火翻炒至变软，沿锅边淋醋和生抽，炒匀出锅。<br><strong>适合：</strong>食欲不振、消化不良、需要膳食纤维者。' },
+            { icon:'fa-solid fa-wheat-awn', color:'#a09050', name:'燕麦牛奶粥', effect:'降脂降糖 · 润肠通便',
+              detail:'<strong>材料：</strong>即食燕麦片50g、牛奶250ml、枸杞少许、核桃碎适量。<br><strong>做法：</strong>牛奶加热至微沸，加入燕麦片搅匀，小火煮3分钟。撒入枸杞和核桃碎即可。<br><strong>适合：</strong>高血脂、高血糖、便秘的中老年人。' },
+            { icon:'fa-solid fa-leaf', color:'#3a8a5a', name:'蚝油生菜', effect:'清热安神 · 补充维生素',
+              detail:'<strong>材料：</strong>生菜2颗、蒜末、蚝油、生抽。<br><strong>做法：</strong>生菜焯水10秒捞出摆盘。热锅少油爆香蒜末，加蚝油生抽和少许水煮开，淋在生菜上。<br><strong>适合：</strong>需要补充维生素、睡眠不佳者。' },
+            { icon:'fa-solid fa-drumstick-bite', color:'#a07050', name:'黄芪炖鸡汤', effect:'补气固表 · 增强免疫',
+              detail:'<strong>材料：</strong>土鸡半只、黄芪20g、红枣6颗、姜片、枸杞少许。<br><strong>做法：</strong>鸡斩块焯水。所有材料入砂锅加水，大火烧开转小火炖1小时，撒枸杞加盐。<br><strong>适合：</strong>体虚易感冒、气短乏力、免疫力低下者。' },
+            { icon:'fa-solid fa-fish', color:'#60a080', name:'葱油蒸鲳鱼', effect:'高蛋白 · 易吸收',
+              detail:'<strong>材料：</strong>鲳鱼1条、葱丝、姜丝、蒸鱼豉油。<br><strong>做法：</strong>鲳鱼洗净两面划刀，放上姜片。水开后上锅蒸8分钟，倒去盘中汁水，铺上葱丝，淋蒸鱼豉油，浇热油。<br><strong>适合：</strong>消化不良、需要补充优质蛋白者。' },
+            { icon:'fa-solid fa-carrot', color:'#b07040', name:'素炒三丝', effect:'色彩丰富 · 营养均衡',
+              detail:'<strong>材料：</strong>土豆1个、胡萝卜1根、青椒1个、蒜末。<br><strong>做法：</strong>所有材料切丝。热锅少油爆香蒜末，先下土豆丝翻炒2分钟，加胡萝卜丝和青椒丝再炒2分钟，加盐和少许醋调味。<br><strong>适合：</strong>需要多种维生素和膳食纤维者。' },
+            { icon:'fa-solid fa-seedling', color:'#5aaa5a', name:'姜汁菠菜', effect:'补血暖胃 · 润肠通便',
+              detail:'<strong>材料：</strong>菠菜300g、姜末、生抽、香醋、香油。<br><strong>做法：</strong>菠菜焯水30秒过凉挤干。姜末加生抽香醋香油调成姜汁，淋在菠菜上拌匀。<br><strong>适合：</strong>贫血、胃寒、便秘者。' },
+            { icon:'fa-solid fa-bowl-food', color:'#4a9a7a', name:'山药炖排骨', effect:'健脾益肾 · 强筋健骨',
+              detail:'<strong>材料：</strong>排骨300g、铁棍山药200g、胡萝卜1根、姜片。<br><strong>做法：</strong>排骨焯水。所有材料入锅加水，大火烧开转小火炖50分钟，加盐调味。<br><strong>适合：</strong>脾肾虚弱、腰膝酸软、消化不良者。' },
+            { icon:'fa-solid fa-pumpkin', color:'#c08030', name:'红薯姜汤', effect:'暖胃驱寒 · 补中益气',
+              detail:'<strong>材料：</strong>红薯2个、生姜5片、红枣6颗、红糖适量。<br><strong>做法：</strong>红薯去皮切块，生姜切片。所有材料入锅加水，煮20分钟至红薯软烂，加红糖调味。<br><strong>适合：</strong>胃寒怕冷、手脚冰凉、气血不足者。' },
+            { icon:'fa-solid fa-mug-hot', color:'#7a8a5a', name:'蜂蜜柚子茶', effect:'润肺化痰 · 美容养颜',
+              detail:'<strong>材料：</strong>柚子皮1个、柚子肉、冰糖、蜂蜜。<br><strong>做法：</strong>柚子皮去白瓤切细丝，用盐水泡1小时。皮丝加冰糖和少许水煮至透明，加入柚子肉煮至粘稠。放凉后拌入蜂蜜，冷藏保存，温水冲饮。<br><strong>适合：</strong>秋冬干燥、咳嗽痰多、皮肤干燥者。' },
+            { icon:'fa-solid fa-leaf', color:'#6aaa6a', name:'清炒秋葵', effect:'护胃降糖 · 补充膳食纤维',
+              detail:'<strong>材料：</strong>秋葵300g、蒜末、盐少许。<br><strong>做法：</strong>秋葵整根焯水2分钟，捞出切斜段。热锅少油爆香蒜末，下秋葵翻炒1分钟，加盐调味。<br><strong>适合：</strong>胃溃疡、血糖偏高、需要膳食纤维者。' },
+            { icon:'fa-solid fa-fish', color:'#5090a0', name:'清汤鱼丸', effect:'补钙易嚼 · 高蛋白',
+              detail:'<strong>材料：</strong>草鱼肉300g、蛋清1个、姜葱水、盐、白胡椒粉。<br><strong>做法：</strong>鱼肉去刺剁泥，加蛋清、姜葱水、盐搅打上劲。锅中水烧开转小火，用虎口挤出鱼丸入锅，煮至浮起即可。<br><strong>适合：</strong>牙口不好、咀嚼困难、需要优质蛋白者。' },
+            { icon:'fa-solid fa-carrot', color:'#c06030', name:'番茄炒菜花', effect:'开胃消食 · 增强免疫',
+              detail:'<strong>材料：</strong>菜花300g、西红柿2个、蒜末。<br><strong>做法：</strong>菜花掰小朵焯水1分钟。西红柿切块炒出汁。加入菜花翻炒2分钟，加盐调味。<br><strong>适合：</strong>食欲不振、免疫力低下者。' },
+            { icon:'fa-solid fa-seedling', color:'#5a7a5a', name:'小葱拌豆腐', effect:'清热润燥 · 补钙易消化',
+              detail:'<strong>材料：</strong>嫩豆腐1盒、小葱、皮蛋1个、生抽、香油。<br><strong>做法：</strong>豆腐切块焯水1分钟沥干。小葱切葱花，皮蛋切丁。豆腐上撒葱花皮蛋，淋生抽和香油即可。<br><strong>适合：</strong>需要补钙、牙口不好、夏季清热者。' },
+            { icon:'fa-solid fa-bowl-food', color:'#7aaa6a', name:'百合炒西芹', effect:'养心安神 · 降压通便',
+              detail:'<strong>材料：</strong>西芹200g、鲜百合2个、胡萝卜半根、蒜末。<br><strong>做法：</strong>西芹去筋切段焯水1分钟。热锅少油爆香蒜末，下胡萝卜片翻炒，加西芹和百合快速炒匀，加盐调味。<br><strong>适合：</strong>高血压、心烦失眠、便秘者。' },
+            { icon:'fa-solid fa-drumstick-bite', color:'#8a6050', name:'板栗烧鸡', effect:'补肾强筋 · 健脾益气',
+              detail:'<strong>材料：</strong>鸡腿2个、板栗200g、姜片、生抽、老抽。<br><strong>做法：</strong>鸡腿剁块焯水，板栗去壳。热锅少油炒鸡块至变色，加姜片生抽老抽上色，加板栗和足量水，烧开转小火炖30分钟至收汁。<br><strong>适合：</strong>腰膝酸软、脾肾虚弱者。' },
+            { icon:'fa-solid fa-wheat-awn', color:'#9a8a50', name:'黑豆核桃猪尾汤', effect:'补肾壮骨 · 乌发益智',
+              detail:'<strong>材料：</strong>猪尾1条、黑豆50g、核桃仁30g、姜片。<br><strong>做法：</strong>猪尾切段焯水，黑豆提前泡2小时。所有材料入锅加水，大火烧开转小火炖1.5小时，加盐调味。<br><strong>适合：</strong>腰膝酸软、记忆力减退、须发早白者。' },
+            { icon:'fa-solid fa-leaf', color:'#4a7a3a', name:'蒜蓉空心菜', effect:'清热解毒 · 润肠通便',
+              detail:'<strong>材料：</strong>空心菜300g、蒜末、盐少许。<br><strong>做法：</strong>空心菜摘去老茎，掐段洗净。热锅大火，少油爆香蒜末，下空心菜快速翻炒至变软，加盐出锅。<br><strong>适合：</strong>夏季暑热、便秘、需要补充维生素者。' },
+            { icon:'fa-solid fa-egg', color:'#c09030', name:'葱花炒蛋', effect:'简单营养 · 补充蛋白',
+              detail:'<strong>材料：</strong>鸡蛋3个、葱花、盐。<br><strong>做法：</strong>鸡蛋打散加盐和葱花搅匀。热锅少油，倒入蛋液用筷子快速划散，炒至金黄即可。<br><strong>适合：</strong>日常补充优质蛋白，做法简单快手。' },
+            { icon:'fa-solid fa-fish', color:'#5090b0', name:'砂锅鱼头煲', effect:'补脑益智 · 暖身驱寒',
+              detail:'<strong>材料：</strong>鲢鱼头1个、姜片、蒜瓣、洋葱、生抽、料酒。<br><strong>做法：</strong>鱼头斩块用料酒姜片腌15分钟。砂锅底铺蒜瓣洋葱，摆上鱼头，淋生抽，加盖中小火焖15分钟，撒葱花。<br><strong>适合：</strong>冬季暖身、需要补脑的中老年人。' },
+            { icon:'fa-solid fa-seedling', color:'#7a8a3a', name:'凉拌黄瓜木耳', effect:'清热爽口 · 清血管',
+              detail:'<strong>材料：</strong>黄瓜1根、黑木耳（泡发）100g、蒜末、香醋、生抽、香油。<br><strong>做法：</strong>木耳焯水2分钟过凉。黄瓜拍碎切段。所有材料加蒜末和调料拌匀。<br><strong>适合：</strong>三高人群、夏季消暑、食欲不振者。' },
+            { icon:'fa-solid fa-bowl-food', color:'#4a8a5a', name:'紫菜蛋花汤', effect:'补碘补钙 · 清淡暖胃',
+              detail:'<strong>材料：</strong>紫菜少许、鸡蛋1个、葱花、盐、香油。<br><strong>做法：</strong>水烧开，紫菜撕碎入锅。鸡蛋打散慢慢倒入锅中搅成蛋花，加盐撒葱花淋香油。<br><strong>适合：</strong>日常补碘补钙，清爽易消化。' },
+            { icon:'fa-solid fa-carrot', color:'#b08040', name:'土豆炖牛肉', effect:'补中益气 · 强健筋骨',
+              detail:'<strong>材料：</strong>牛腩300g、土豆2个、胡萝卜1根、洋葱半个、姜片。<br><strong>做法：</strong>牛腩焯水切块，热锅炒香洋葱姜片，加牛腩翻炒，加水烧开转小火炖1小时，加土豆胡萝卜再炖20分钟，加盐。<br><strong>适合：</strong>体虚乏力、需要补充能量和蛋白质者。' },
+            { icon:'fa-solid fa-seedling', color:'#5a9a3a', name:'上汤菠菜', effect:'补血养肝 · 清淡鲜美',
+              detail:'<strong>材料：</strong>菠菜300g、皮蛋1个、火腿丁少许、蒜末、高汤。<br><strong>做法：</strong>菠菜焯水30秒摆盘。热锅少油爆香蒜末，加高汤烧开，放入皮蛋丁火腿丁煮沸，淋在菠菜上。<br><strong>适合：</strong>贫血、视力模糊、需要清淡饮食者。' },
+        ];
+
+        // ---------- 穴位库 ----------
+        const ACUPOINTS = [
+            { icon:'fa-solid fa-location-dot', name:'足三里（ST36）',
+              detail:'<strong>位置：</strong>膝盖外侧凹陷下3寸（约四横指），胫骨旁一横指。<br><strong>按法：</strong>用拇指按揉，感到酸胀为宜，每次3-5分钟。<br><strong>功效：</strong>调理脾胃、补中益气、增强免疫。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 常按足三里，胜吃老母鸡~</span>' },
+            { icon:'fa-solid fa-water', name:'涌泉穴（KI1）',
+              detail:'<strong>位置：</strong>脚底前1/3与后2/3交界处，卷足时凹陷中。<br><strong>按法：</strong>睡前用拇指按揉或用手掌搓热脚心，每脚3-5分钟。<br><strong>功效：</strong>滋阴降火、安神助眠、改善循环。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 睡前搓搓涌泉穴，一觉睡到天亮~</span>' },
+            { icon:'fa-solid fa-hand-peace', name:'合谷穴（LI4）',
+              detail:'<strong>位置：</strong>手背虎口处，第1、2掌骨之间，约平第2掌骨中点。<br><strong>按法：</strong>另一手拇指垂直按压，有酸胀感为宜，每次3分钟。<br><strong>功效：</strong>疏风解表、通络止痛、缓解头痛牙痛。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 面口合谷收——头面不适找合谷</span>' },
+            { icon:'fa-solid fa-heart-pulse', name:'内关穴（PC6）',
+              detail:'<strong>位置：</strong>手腕横纹上2寸（约三横指），两筋之间。<br><strong>按法：</strong>拇指按揉，有酸麻感为宜，每次3-5分钟。<br><strong>功效：</strong>宁心安神、理气止痛、缓解胸闷心悸。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 心胸内关谋——心脏不适按内关</span>' },
+            { icon:'fa-solid fa-person', name:'三阴交（SP6）',
+              detail:'<strong>位置：</strong>小腿内侧，足内踝尖上3寸（约四横指），胫骨内侧缘后方。<br><strong>按法：</strong>拇指按揉，力度适中，每次3-5分钟。<br><strong>功效：</strong>健脾益血、调肝补肾、改善失眠和妇科问题。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 妇科三阴交——女性保健要穴</span>' },
+            { icon:'fa-solid fa-brain', name:'百会穴（DU20）',
+              detail:'<strong>位置：</strong>头顶正中，两耳尖连线与头顶正中线的交点。<br><strong>按法：</strong>用食指或中指轻轻按揉，也可用手掌轻轻拍打。<br><strong>功效：</strong>升阳举陷、醒脑开窍、缓解头晕头痛。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 头顶百会，诸阳之会</span>' },
+            { icon:'fa-solid fa-wind', name:'风池穴（GB20）',
+              detail:'<strong>位置：</strong>后颈部，枕骨下方，两条大筋外侧的凹陷处。<br><strong>按法：</strong>双手拇指按揉，向对侧眼睛方向用力，每次3-5分钟。<br><strong>功效：</strong>疏风散寒、通络止痛、缓解颈肩酸痛。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 按揉风池，感冒远离</span>' },
+            { icon:'fa-solid fa-shoe-prints', name:'太冲穴（LR3）',
+              detail:'<strong>位置：</strong>足背第1、2跖骨结合部之前的凹陷处。<br><strong>按法：</strong>用拇指从太冲向行间方向推按，每次3-5分钟。<br><strong>功效：</strong>疏肝理气、平肝潜阳、缓解情绪波动。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 太冲消气穴——生气后按按疏肝</span>' },
+            { icon:'fa-solid fa-hand-back-fist', name:'劳宫穴（PC8）',
+              detail:'<strong>位置：</strong>手掌心，第2、3掌骨之间，握拳屈指时中指尖处。<br><strong>按法：</strong>另一手拇指按揉，配合深呼吸，每次3分钟。<br><strong>功效：</strong>清心泄热、安神定志、缓解心烦失眠。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 掌心劳宫，心安不悸</span>' },
+            { icon:'fa-solid fa-ear-listen', name:'听宫穴（SI19）',
+              detail:'<strong>位置：</strong>耳屏前，张口时凹陷处。<br><strong>按法：</strong>张口，用食指按揉凹陷处，每次3分钟。<br><strong>功效：</strong>通络开窍、缓解耳鸣耳聋。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 耳部不适，常按听宫</span>' },
+            { icon:'fa-solid fa-eye', name:'攒竹穴（BL2）',
+              detail:'<strong>位置：</strong>眉头内侧凹陷处，眼眶上切迹中。<br><strong>按法：</strong>双手拇指按揉眉头，从下向上推按，每次2分钟。<br><strong>功效：</strong>疏风明目、缓解眼疲劳和头痛。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 眼保健操第一式——按揉攒竹</span>' },
+            { icon:'fa-solid fa-spine', name:'命门穴（DU4）',
+              detail:'<strong>位置：</strong>腰部后正中线，第2腰椎棘突下凹陷处（约与肚脐相对）。<br><strong>按法：</strong>用手掌搓热后横擦命门，以透热为度。<br><strong>功效：</strong>温补肾阳、强腰壮骨、缓解腰酸背痛。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 命门暖腰，补肾壮阳</span>' },
+            { icon:'fa-solid fa-hand', name:'曲池穴（LI11）',
+              detail:'<strong>位置：</strong>屈肘时肘横纹外侧端，尺泽与肱骨外上髁连线中点。<br><strong>按法：</strong>拇指按揉，有酸胀感为宜，每侧3分钟。<br><strong>功效：</strong>疏风清热、降压降脂、缓解肘臂疼痛。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 曲池降压，肘部轻松</span>' },
+            { icon:'fa-solid fa-person-walking', name:'阳陵泉（GB34）',
+              detail:'<strong>位置：</strong>小腿外侧，腓骨小头前下方凹陷处。<br><strong>按法：</strong>拇指按揉，力度适中，每次3-5分钟。<br><strong>功效：</strong>舒筋活络、缓解膝痛和下肢麻木。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 关节不适，阳陵泉来按</span>' },
+            { icon:'fa-solid fa-lungs', name:'天突穴（CV22）',
+              detail:'<strong>位置：</strong>胸骨上窝正中，两锁骨之间凹陷处。<br><strong>按法：</strong>食指轻轻按揉天突穴，以轻柔手法为主。<br><strong>功效：</strong>宣通肺气、化痰止咳、缓解咽喉不适。<br><span style="color:#6a8a6a;font-size:0.85rem;">✍ 喉咙不适，天突来疏</span>' },
+        ];
+
+        // ---------- 打卡项库 ----------
+        const CHECKIN_ITEMS = [
+            { key:'water', icon:'fa-solid fa-mug-hot', label:'喝水 8杯' },
+            { key:'walk', icon:'fa-solid fa-person-walking', label:'散步 30分' },
+            { key:'foot', icon:'fa-solid fa-bath', label:'热水泡脚' },
+            { key:'veggie', icon:'fa-solid fa-leaf', label:'吃蔬菜' },
+            { key:'pill', icon:'fa-solid fa-capsules', label:'按摩穴位' },
+            { key:'mood', icon:'fa-solid fa-face-smile', label:'保持好心情' },
+            { key:'nap', icon:'fa-solid fa-bed', label:'午间小憩' },
+            { key:'fruit', icon:'fa-solid fa-apple-whole', label:'吃水果' },
+            { key:'stretch', icon:'fa-solid fa-people-arrows', label:'伸懒腰' },
+            { key:'tea', icon:'fa-solid fa-mug-hot', label:'喝养生茶' },
+            { key:'sun', icon:'fa-solid fa-sun', label:'晒太阳 15分' },
+            { key:'deep', icon:'fa-solid fa-lungs', label:'深呼吸' },
+        ];
+
+        // ---------- 健康小贴士库 ----------
+        const HEALTH_TIPS = {
+            bp: ['建议低盐低脂饮食', '每天测量一次', '保持情绪稳定', '少吃腌制食品', '适量运动有助降压'],
+            bs: ['餐后2h < 7.8 为宜', '空腹测量最准', '少吃甜食和精制碳水', '定期监测糖化血红蛋白'],
+            hr: ['静息状态测量最准', '运动后休息10分钟再测', '心率过快需及时就医', '保持规律作息有助心率稳定'],
+            ch: ['少吃动物内脏和油炸食品', '每周吃2次深海鱼', '多吃燕麦和粗粮', '控制饱和脂肪摄入'],
+            ur: ['少吃海鲜和动物内脏', '多喝水促进尿酸排泄', '少喝啤酒和浓汤', '豆制品适量食用'],
+            ox: ['低于94%需及时就医', '慢性肺病者注意监测', '长期吸烟者可能偏低', '运动后短暂下降属正常'],
+            bmi: ['BMI=体重(kg)/身高(m)²', '超重者建议控制饮食', '过瘦者注意营养补充', '老年人BMI可略放宽'],
+        };
+
+        // ---------- 节气库（24节气数据） ----------
+        const SOLAR_TERMS = [
+            { name:'立春', date:'2月3-5日', month:2, day:4,
+              desc:'立春为二十四节气之首，标志着春季开始，万物复苏。此时阳气初升，气温渐暖，但乍暖还寒。',
+              diet:'宜食辛甘发散之品，如韭菜、豆芽、香菜、葱蒜等。少食酸涩。多喝花茶疏肝。',
+              life:'夜卧早起，舒展形体。注意「春捂」，不要过早减衣。多到户外散步。',
+              custom:'迎春、咬春（吃春饼、春卷）、打春牛。' },
+            { name:'雨水', date:'2月18-20日', month:2, day:19,
+              desc:'气温回升，降水增多，冰雪融化。春属木，木旺则克土（脾），故雨水节气宜养脾。',
+              diet:'多吃健脾祛湿之品，如山药、薏米、小米、胡萝卜。少食生冷油腻。',
+              life:'注意春捂保暖防「倒春寒」。适当运动，勿大汗。保持心情平和。',
+              custom:'回娘屋、拉干爹（求子祈福）、占稻色。' },
+            { name:'惊蛰', date:'3月5-7日', month:3, day:6,
+              desc:'春雷始鸣，蛰虫惊醒。气温明显回升，万物复苏。春季养肝正当时。',
+              diet:'宜清淡，多吃富含植物蛋白和维生素的食物，如菠菜、芦荟、芹菜、梨。',
+              life:'早睡早起，散步缓行。注意养肝护肝，避免动怒。预防流感。',
+              custom:'祭雷神、吃梨润肺、打小人驱霉运。' },
+            { name:'春分', date:'3月20-22日', month:3, day:21,
+              desc:'昼夜平分，阴阳平衡。春分后阳气渐盛，是调理体质的好时机。',
+              diet:'宜寒热均衡，多吃时令蔬果如春笋、荠菜、香椿。少食偏热偏寒之品。',
+              life:'早睡早起，适当锻炼。注意保持阴阳平衡，不偏不倚。',
+              custom:'竖蛋、踏青、放风筝、祭日。' },
+            { name:'清明', date:'4月4-6日', month:4, day:5,
+              desc:'天气晴朗，草木繁茂。清明既是节气又是传统祭祖节日。',
+              diet:'宜清淡，多吃荠菜、马齿苋、青团。适当食用温补之品。',
+              life:'早睡早起，户外踏青。注意调节情绪，避免过度悲伤。',
+              custom:'扫墓祭祖、踏青郊游、放风筝、插柳。' },
+            { name:'谷雨', date:'4月19-21日', month:4, day:20,
+              desc:'雨生百谷，万物生长。此时降雨增多，空气湿度大。',
+              diet:'宜祛湿健脾，多吃冬瓜、薏米、赤小豆。可饮谷雨茶清火。',
+              life:'注意防潮祛湿，适当运动排汗。预防湿邪困脾引起的疲倦。',
+              custom:'喝谷雨茶、食香椿、赏牡丹。' },
+            { name:'立夏', date:'5月5-7日', month:5, day:6,
+              desc:'夏季开始，气温明显升高。阳气最旺，宜养心护阳。',
+              diet:'宜清淡，多吃苦瓜、黄瓜、绿豆、莲子。多喝水补充津液。',
+              life:'晚睡早起，适当午休。避免暴晒，保持心静自然凉。',
+              custom:'称人（称体重以察健康）、吃立夏蛋、尝三新。' },
+            { name:'小满', date:'5月20-22日', month:5, day:21,
+              desc:'麦类等夏熟作物籽粒渐满但未成熟。气温明显升高，雨水增多。',
+              diet:'宜清热祛湿，多吃苦菜、冬瓜、薏米。少食辛辣肥腻。',
+              life:'避免贪凉过食冷饮。适当运动排汗祛湿。保持心情愉快。',
+              custom:'祭车神、祈蚕节、吃苦菜。' },
+            { name:'芒种', date:'6月5-7日', month:6, day:6,
+              desc:'麦类等有芒作物成熟。天气炎热，进入典型夏季。',
+              diet:'宜清淡祛暑，多吃瓜类、绿叶菜。可饮酸梅汤解暑。',
+              life:'注意防暑降温，多补水。避免大汗后立即冲凉。',
+              custom:'送花神、安苗、煮梅。' },
+            { name:'夏至', date:'6月21-22日', month:6, day:21,
+              desc:'白昼最长的一天。阳气最盛，阴气初生。「冬至养生，夏至养心」。',
+              diet:'宜清热消暑，多吃苦瓜、丝瓜、冬瓜、番茄。可饮荷叶茶。',
+              life:'晚睡早起，午休养神。避免暴晒和剧烈运动。心静自然凉。',
+              custom:'祭地、吃面、赠扇子。' },
+            { name:'小暑', date:'7月6-8日', month:7, day:7,
+              desc:'天气开始炎热，但未到最热。暑气蒸腾，注意防暑。',
+              diet:'宜清淡清热，多吃绿豆、冬瓜、莲藕。可喝绿豆汤消暑。',
+              life:'避暑纳凉，避免正午外出。注意防蚊虫和肠道疾病。',
+              custom:'晒伏（晒衣物防霉）、食新米、喝羊汤。' },
+            { name:'大暑', date:'7月22-24日', month:7, day:23,
+              desc:'一年中最热的时期。暑湿交加，最易中暑。',
+              diet:'宜清热解暑祛湿，多吃苦瓜、冬瓜、薏米、绿豆。多喝温水。',
+              life:'避免剧烈运动，注意通风降温。午后尽量不出门。',
+              custom:'喝暑羊、晒伏姜、斗蟋蟀。' },
+            { name:'立秋', date:'8月7-9日', month:8, day:8,
+              desc:'秋季开始，暑热未消但渐有凉意。「秋老虎」威力不减。',
+              diet:'宜滋阴润燥，多吃梨、银耳、百合、山药。少食辛辣。',
+              life:'早卧早起，收敛神气。注意「贴秋膘」但不宜过度进补。',
+              custom:'贴秋膘（吃肉食）、啃秋（吃西瓜）、晒秋。' },
+            { name:'处暑', date:'8月22-24日', month:8, day:23,
+              desc:'暑气渐退，秋意渐浓。天气由热转凉的过渡时期。',
+              diet:'宜润肺生津，多吃梨、银耳、蜂蜜、莲藕。少吃姜蒜。',
+              life:'早晚加衣防秋凉。适当运动，避免秋乏。',
+              custom:'出游迎秋、放河灯、开渔节。' },
+            { name:'白露', date:'9月7-9日', month:9, day:8,
+              desc:'天气转凉，露水渐重。昼夜温差大，秋燥明显。',
+              diet:'宜润肺防燥，多吃梨、银耳、百合、莲子。多喝温开水。',
+              life:'注意保暖，尤其腹部和脚部。适当运动增强体质。',
+              custom:'收清露、饮白露茶、吃龙眼。' },
+            { name:'秋分', date:'9月22-24日', month:9, day:23,
+              desc:'昼夜平分，秋色平分。秋季过半，燥气最盛。',
+              diet:'宜滋阴润燥，多吃山药、百合、芝麻、核桃。少食辛辣。',
+              life:'早卧早起，保持平和心态。适当增加户外运动。',
+              custom:'祭月（中秋前身）、竖蛋、吃秋菜。' },
+            { name:'寒露', date:'10月7-9日', month:10, day:8,
+              desc:'露水更冷，即将结冰。气温明显下降，深秋景象。',
+              diet:'宜温热滋补，多吃羊肉、核桃、黑芝麻、红枣。',
+              life:'注意足部保暖，睡前热水泡脚。预防感冒和关节痛。',
+              custom:'赏菊、登高望远、吃芝麻。' },
+            { name:'霜降', date:'10月23-24日', month:10, day:24,
+              desc:'初霜出现，天气渐冷。秋季最后一个节气。',
+              diet:'宜温补健脾，多吃牛肉、南瓜、山药、萝卜。',
+              life:'注意防寒保暖，尤其是膝关节。适当运动但勿大汗。',
+              custom:'赏红叶、吃柿子、进补。' },
+            { name:'立冬', date:'11月7-8日', month:11, day:7,
+              desc:'冬季开始，万物收藏。阳气潜藏，阴气最盛。',
+              diet:'宜温补肾阳，多吃羊肉、牛肉、黑豆、核桃、萝卜。',
+              life:'早卧晚起，避寒就温。睡前热水泡脚。静养为主。',
+              custom:'吃饺子、酿黄酒、祭祖。' },
+            { name:'小雪', date:'11月22-23日', month:11, day:22,
+              desc:'开始降雪但雪量不大。天气寒冷，进入严冬。',
+              diet:'宜温补，多吃羊肉、牛肉、黑芝麻、红枣。可饮姜茶驱寒。',
+              life:'注意保暖，尤其头颈和脚部。保持室内通风。',
+              custom:'腌咸菜、吃糍粑、晒鱼干。' },
+            { name:'大雪', date:'12月6-8日', month:12, day:7,
+              desc:'雪量增大，气温显著下降。寒气最重之时。',
+              diet:'宜温补壮阳，多吃羊肉、牛肉、韭菜、核桃、黑豆。',
+              life:'早卧晚起，避寒保暖。可适当温补但勿过度。',
+              custom:'腌肉、观赏雾凇、围炉夜话。' },
+            { name:'冬至', date:'12月21-23日', month:12, day:22,
+              desc:'白昼最短，黑夜最长。阴极阳生，是养生的重要节点。',
+              diet:'宜温补，多吃羊肉、饺子、汤圆、坚果。「冬至补对，一年不累」。',
+              life:'早卧晚起，静养为主。注意足部和腰背保暖。',
+              custom:'吃饺子（北方）、吃汤圆（南方）、祭祖。' },
+            { name:'小寒', date:'1月5-7日', month:1, day:6,
+              desc:'一年中最冷的时期之一。寒气袭人，需防寒保暖。',
+              diet:'宜温补暖身，多吃羊肉、牛肉、姜、葱、蒜、桂圆。',
+              life:'早卧晚起，注意头部和脚部保暖。适当运动但勿大汗。',
+              custom:'吃腊八粥、赏梅、滑冰。' },
+            { name:'大寒', date:'1月20-21日', month:1, day:20,
+              desc:'一年中最后一个节气，也是极寒之时。寒气至极，阳气潜藏。',
+              diet:'宜温热滋补，多吃羊肉、牛肉、山药、栗子、红枣。',
+              life:'早卧晚起，减少外出。注意心血管和关节保养。',
+              custom:'除尘迎新春、备年货、贴窗花。' },
+        ];
+
+        // ---------- 运动库 ----------
+        const EXERCISES = [
+            { icon:'fa-solid fa-yin-yang', name:'八段锦 · 两手托天理三焦',
+              steps:['站立，双脚与肩同宽，双手自然下垂。','深吸气，双手缓缓上举至头顶，十指交叉，掌心向上。','仰头目视手背，缓缓呼气，双手用力上托。','保持3秒后缓缓放下双手，重复8次。','<em>功效：调理三焦，舒展全身筋骨，促进气血循环。</em>'] },
+            { icon:'fa-solid fa-yin-yang', name:'八段锦 · 五劳七伤往后瞧',
+              steps:['站立，双脚与肩同宽，双手叉腰。','缓缓向左转头，目视左后方，感受脊柱扭转。','保持5秒后缓缓转回正中。','再向右转头，目视右后方，保持5秒。','左右交替，各做6次。<em>功效：缓解颈肩疲劳，调理脏腑。</em>'] },
+            { icon:'fa-solid fa-yin-yang', name:'八段锦 · 摇头摆尾去心火',
+              steps:['马步下蹲，双手扶膝，身体微微前倾。','缓缓向左转动上身，头部随之后仰。','保持3秒后缓慢转回正中。','再向右转动，重复相同动作。','左右各做6次。<em>功效：清心除烦，缓解上火和焦虑。</em>'] },
+            { icon:'fa-solid fa-person-walking', name:'简化太极拳 · 起势',
+              steps:['站立放松，双脚与肩同宽，双臂自然下垂。','两臂慢慢向前平举至与肩同高，掌心向下。','双膝微屈，同时双手缓缓下按至腹前。','重心平稳，呼吸自然。<em>功效：调息宁心，进入练习状态。</em>'] },
+            { icon:'fa-solid fa-person-walking', name:'简化太极拳 · 野马分鬃',
+              steps:['双脚分开，身体微向右转。','右手在上左手在下，呈抱球状于胸前。','重心移向左腿，左手向左上方分开，右手按于胯旁。','目视左手，左右交替各做6次。<em>功效：活络肩背，增强平衡感。</em>'] },
+            { icon:'fa-solid fa-person-walking', name:'简化太极拳 · 白鹤亮翅',
+              steps:['身体微向左转，左手在上右手在下呈抱球状。','右脚跟进半步，双手缓缓上下分开。','右手上举于额前，左手按于左胯旁。','重心在右腿，目视前方。<em>功效：舒展胸背，改善呼吸。</em>'] },
+            { icon:'fa-solid fa-hand-sparkles', name:'肩颈拉伸 · 舒缓肩周',
+              steps:['坐姿或站姿，背部挺直。','双肩同时上提至最高处，保持3秒后用力下沉。','重复肩部提沉10次。','头部缓慢向左倾斜，左耳找左肩，保持10秒；换右侧。','左右交替各3次。<em>功效：缓解肩颈僵硬，预防肩周炎。</em>'] },
+            { icon:'fa-solid fa-hand-sparkles', name:'腰部拉伸 · 强腰固肾',
+              steps:['站立，双脚与肩同宽，双手叉腰。','缓缓向前弯腰，双手沿大腿向下滑动至膝盖。','保持10秒，感受腰背拉伸。','缓缓起身，双手叉腰向后仰身，保持5秒。','前后各做6次。<em>功效：缓解腰酸背痛，强健腰肾。</em>'] },
+            { icon:'fa-solid fa-hand-sparkles', name:'腿部拉伸 · 活络膝关节',
+              steps:['扶墙或椅背站立，双脚与肩同宽。','右腿向后弯曲，右手握住右脚踝，脚跟找臀部。','保持15秒后缓缓放下。','换左腿重复相同动作。','最后做原地踏步30秒放松。<em>功效：缓解膝痛，增强腿部柔韧性。</em>'] },
+            { icon:'fa-solid fa-leaf', name:'手指操 · 健脑益智',
+              steps:['双手张开，五指用力伸展再用力握拳，重复10次。','拇指依次触碰食指、中指、无名指、小指，快速交替。','双手掌心相对，十指交叉，反向用力拉伸。','双手搓热后轻拍头部和面部。','<em>功效：促进末梢循环，健脑防衰老。</em>'] },
+            { icon:'fa-solid fa-leaf', name:'五禽戏 · 虎戏（强筋骨）',
+              steps:['马步下蹲，双手呈虎爪状置于胸前。','目视前方，做老虎扑食之势，前腿弓后腿蹬。','双手向前猛力推出，同时发出"哈"声。','收回双手，恢复马步。重复8次。<em>功效：壮骨强筋，增强体力。</em>'] },
+            { icon:'fa-solid fa-leaf', name:'五禽戏 · 鹿戏（舒经络）',
+              steps:['站立，双手呈鹿角状举过头顶。','右腿抬起，身体向左扭转，目视左后方。','保持3秒后放下，换左腿抬起向右扭转。','左右交替各做6次。<em>功效：舒筋活络，改善腰背僵硬。</em>'] },
+        ];
+
+        // ---------- 中药食材库（200味） ----------
+        const HERBS = [
+            { icon:'fa-solid fa-apple-whole', color:'#d04040', name:'枸杞', props:'性平，味甘 | 归肝、肾经',
+              desc:'滋补肝肾，益精明目。富含枸杞多糖、胡萝卜素，有助于增强免疫、保护视力、延缓衰老。',
+              tip:'每日10-15粒，泡水或煮粥均可。感冒发热时慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#a08030', name:'黄芪', props:'性温，味甘 | 归脾、肺经',
+              desc:'补气固表，利水消肿。被称为「补气之长」，可增强免疫力、改善气短乏力、预防感冒。',
+              tip:'常用10-15g泡水或炖汤。阴虚火旺者不宜单用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a4a3a', name:'红枣', props:'性温，味甘 | 归脾、胃经',
+              desc:'补中益气，养血安神。富含铁和维生素C，改善贫血、助眠、健脾养胃。',
+              tip:'每日3-5颗，煮粥煲汤均可。糖尿病人适量食用。' },
+            { icon:'fa-solid fa-seedling', color:'#d09020', name:'当归', props:'性温，味甘辛 | 归肝、心、脾经',
+              desc:'补血活血，调经止痛。「十方九归」，是补血第一要药，改善血虚萎黄、月经不调。',
+              tip:'常用5-10g炖汤。阴虚内热、月经过多者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#5a8a5a', name:'山药', props:'性平，味甘 | 归脾、肺、肾经',
+              desc:'健脾养胃，补肾涩精。药食同源，对脾胃虚弱、食欲不振、久泻不止有良效。',
+              tip:'每日50-100g，可蒸煮炖炒。便秘者适量食用。' },
+            { icon:'fa-solid fa-apple-whole', color:'#b08050', name:'桂圆（龙眼）', props:'性温，味甘 | 归心、脾经',
+              desc:'补心益脾，养血安神。改善思虑过度、失眠健忘、气血不足。',
+              tip:'每日5-10颗，泡水煮粥均可。阴虚火旺者少食。' },
+            { icon:'fa-solid fa-leaf', color:'#4a7a4a', name:'菊花', props:'性微寒，味甘苦 | 归肺、肝经',
+              desc:'疏风散热，清肝明目。适合用眼过度、肝火旺盛、头痛眩晕者。',
+              tip:'每次3-5朵泡水代茶饮。脾胃虚寒者酌减。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a5a', name:'茯苓', props:'性平，味甘淡 | 归心、脾、肾经',
+              desc:'利水渗湿，健脾宁心。改善水肿、小便不利、脾虚食少、心神不宁。',
+              tip:'常用10-15g，可煮粥或炖汤。阴虚津伤者慎用。' },
+            { icon:'fa-solid fa-apple-whole', color:'#8a4070', name:'桑葚', props:'性寒，味甘酸 | 归肝、肾经',
+              desc:'滋阴补血，生津润燥。改善须发早白、头晕目眩、失眠多梦、肠燥便秘。',
+              tip:'鲜果每日一小碗，干品10-15g泡水。脾胃虚寒者少食。' },
+            { icon:'fa-solid fa-seedling', color:'#5080a0', name:'百合', props:'性微寒，味甘 | 归心、肺经',
+              desc:'养阴润肺，清心安神。改善干咳少痰、虚烦失眠、精神恍惚。',
+              tip:'常用10-20g煮粥或煲汤。风寒咳嗽者不宜。' },
+            { icon:'fa-solid fa-seedling', color:'#6a9a6a', name:'莲子', props:'性平，味甘涩 | 归脾、肾、心经',
+              desc:'补脾止泻，益肾固精，养心安神。改善脾虚泄泻、失眠多梦、遗精。',
+              tip:'常用10-20g，去心后煮粥。腹胀便秘者少食。' },
+            { icon:'fa-solid fa-leaf', color:'#6a8a3a', name:'金银花', props:'性寒，味甘 | 归肺、心、胃经',
+              desc:'清热解毒，疏散风热。「中药抗生素」，对风热感冒、咽喉肿痛、热毒疮痈有效。',
+              tip:'每次3-6g泡水代茶。脾胃虚寒者不宜久服。' },
+            { icon:'fa-solid fa-leaf', color:'#d09030', name:'陈皮', props:'性温，味辛苦 | 归脾、肺经',
+              desc:'理气健脾，燥湿化痰。改善消化不良、腹胀嗳气、咳嗽痰多。',
+              tip:'常用3-6g泡水或煲汤。阴虚燥咳者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#b07050', name:'党参', props:'性平，味甘 | 归脾、肺经',
+              desc:'补中益气，健脾益肺。人参的代用品，用于气短心悸、食少便溏、四肢无力。',
+              tip:'常用10-20g炖汤。实热证者不宜。' },
+            { icon:'fa-solid fa-seedling', color:'#4a6a8a', name:'黑芝麻', props:'性平，味甘 | 归肝、肾经',
+              desc:'补肝肾，益精血，润肠燥。改善须发早白、头晕眼花、肠燥便秘。',
+              tip:'每日一小勺（约10g），磨粉冲服或撒在粥面上。' },
+            // 解表药
+            { icon:'fa-solid fa-leaf', color:'#5a9a5a', name:'麻黄', props:'性温，味辛苦 | 归肺、膀胱经',
+              desc:'发汗解表，宣肺平喘，利水消肿。为感冒风寒表实证之要药。',
+              tip:'常用2-9g，水煎服。高血压、心脏病患者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#8a6a4a', name:'桂枝', props:'性温，味甘辛 | 归心、肺、膀胱经',
+              desc:'发汗解肌，温通经脉，助阳化气。善治感冒风寒、肩背酸痛。',
+              tip:'常用3-10g。温热病及阴虚阳盛者忌用。' },
+            { icon:'fa-solid fa-leaf', color:'#5a8a5a', name:'紫苏', props:'性温，味辛 | 归肺、脾经',
+              desc:'解表散寒，行气宽中，解鱼蟹毒。用于感冒风寒、脾胃气滞。',
+              tip:'常用5-10g，煎服或泡茶。气虚者不宜。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a3a', name:'生姜', props:'性微温，味辛 | 归肺、脾、胃经',
+              desc:'解表散寒，温中止呕，化痰止咳。「呕家圣药」，风寒感冒常用。',
+              tip:'每日3-9g，煎汤或切片泡水。阴虚内热者不宜。' },
+            { icon:'fa-solid fa-leaf', color:'#4a7a4a', name:'荆芥', props:'性微温，味辛 | 归肺、肝经',
+              desc:'祛风解表，透疹消疮，止血。感冒风寒风热均可使用。',
+              tip:'常用5-10g。表虚自汗者不宜。' },
+            { icon:'fa-solid fa-seedling', color:'#5a6a5a', name:'防风', props:'性微温，味甘辛 | 归肝、脾、膀胱经',
+              desc:'祛风解表，胜湿止痛，止痉。风药中之润剂，治风通用。',
+              tip:'常用5-10g。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a4a', name:'羌活', props:'性温，味辛苦 | 归膀胱、肾经',
+              desc:'解表散寒，祛风胜湿，止痛。善治上半身风湿痹痛。',
+              tip:'常用3-10g。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#8a6a4a', name:'白芷', props:'性温，味辛 | 归肺、胃经',
+              desc:'解表散寒，祛风止痛，通鼻窍。善治阳明头痛、鼻渊。',
+              tip:'常用3-10g。阴虚血热者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#4a5a6a', name:'细辛', props:'性温，味辛 | 归肺、肾经',
+              desc:'解表散寒，祛风止痛，通窍，温肺化饮。治少阴头痛、鼻渊。',
+              tip:'常用1-3g。不宜与藜芦同用。' },
+            { icon:'fa-solid fa-seedling', color:'#5a7a5a', name:'苍耳子', props:'性温，味辛苦 | 归肺经',
+              desc:'散风寒，通鼻窍，祛风湿。为鼻渊头痛之要药。',
+              tip:'常用3-10g，有小毒，不可过量。' },
+            { icon:'fa-solid fa-flower', color:'#c06080', name:'辛夷', props:'性温，味辛 | 归肺、胃经',
+              desc:'散风寒，通鼻窍。鼻渊、鼻塞之要药。',
+              tip:'常用3-10g，包煎。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a7a5a', name:'葱白', props:'性温，味辛 | 归肺、胃经',
+              desc:'发汗解表，散寒通阳。常用于风寒感冒初起。',
+              tip:'每次3-5根，煎汤或煮粥。表虚多汗者忌服。' },
+            { icon:'fa-solid fa-leaf', color:'#3a6a3a', name:'薄荷', props:'性凉，味辛 | 归肺、肝经',
+              desc:'疏散风热，清利头目，利咽透疹。用于风热感冒、头痛目赤。',
+              tip:'常用3-6g，后下。表虚自汗者不宜。' },
+            { icon:'fa-solid fa-seedling', color:'#6a8a4a', name:'牛蒡子', props:'性寒，味辛苦 | 归肺、胃经',
+              desc:'疏散风热，宣肺透疹，解毒利咽。善治风热感冒、咽喉肿痛。',
+              tip:'常用6-12g。气虚便溏者慎用。' },
+            { icon:'fa-solid fa-leaf', color:'#5a7a3a', name:'蝉蜕', props:'性寒，味甘 | 归肺、肝经',
+              desc:'疏散风热，利咽开音，透疹明目。用于风热感冒、咽痛音哑。',
+              tip:'常用3-10g。孕妇慎用。' },
+            { icon:'fa-solid fa-leaf', color:'#4a7a4a', name:'桑叶', props:'性寒，味甘苦 | 归肺、肝经',
+              desc:'疏散风热，清肺润燥，平肝明目。用于风热感冒、肺热咳嗽。',
+              tip:'常用5-10g。脾胃虚寒者慎用。' },
+            { icon:'fa-solid fa-flower', color:'#d08090', name:'葛根', props:'性凉，味甘辛 | 归脾、胃经',
+              desc:'解肌退热，生津止渴，升阳止泻。善治项背强痛、消渴。',
+              tip:'常用10-15g。胃寒者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a3a', name:'柴胡', props:'性微寒，味辛苦 | 归肝、胆经',
+              desc:'和解少阳，疏肝解郁，升举阳气。治寒热往来、肝气郁结。',
+              tip:'常用3-10g。阴虚阳亢者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a3a', name:'升麻', props:'性微寒，味辛甘 | 归肺、脾、大肠经',
+              desc:'发表透疹，清热解毒，升举阳气。治中气下陷、胃下垂。',
+              tip:'常用3-10g。阴虚火旺者慎用。' },
+            // 清热药
+            { icon:'fa-solid fa-seedling', color:'#8a7a5a', name:'石膏', props:'性大寒，味甘辛 | 归肺、胃经',
+              desc:'清热泻火，除烦止渴。为清肺胃实热之要药。',
+              tip:'常用15-60g，打碎先煎。脾胃虚寒者忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a4a', name:'知母', props:'性寒，味苦甘 | 归肺、胃、肾经',
+              desc:'清热泻火，滋阴润燥。治肺热咳嗽、阴虚消渴。',
+              tip:'常用6-12g。脾虚便溏者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a8a5a', name:'芦根', props:'性寒，味甘 | 归肺、胃经',
+              desc:'清热泻火，生津止渴，除烦止呕。治热病烦渴、肺热咳嗽。',
+              tip:'常用15-30g。脾胃虚寒者慎用。' },
+            { icon:'fa-solid fa-flower', color:'#a05070', name:'栀子', props:'性寒，味苦 | 归心、肺、三焦经',
+              desc:'泻火除烦，清热利湿，凉血解毒。治热病心烦、湿热黄疸。',
+              tip:'常用6-10g。脾虚便溏者慎用。' },
+            { icon:'fa-solid fa-leaf', color:'#5a9a5a', name:'夏枯草', props:'性寒，味辛苦 | 归肝、胆经',
+              desc:'清肝明目，散结消肿。治目赤肿痛、瘰疬瘿瘤。',
+              tip:'常用10-15g。脾胃虚寒者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a4a', name:'黄芩', props:'性寒，味苦 | 归肺、胆、胃、大肠经',
+              desc:'清热燥湿，泻火解毒，止血安胎。善清上焦肺热。',
+              tip:'常用3-10g。脾肺虚寒者忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#5a5a3a', name:'黄连', props:'性寒，味苦 | 归心、脾、胃、胆、大肠经',
+              desc:'清热燥湿，泻火解毒。善清中焦湿热，治泻痢要药。',
+              tip:'常用2-10g。脾胃虚寒者忌用。' },
+            { icon:'fa-solid fa-tree', color:'#5a4a3a', name:'黄柏', props:'性寒，味苦 | 归肾、膀胱经',
+              desc:'清热燥湿，泻火解毒，退虚热。善清下焦湿热。',
+              tip:'常用3-12g。脾虚泄泻者忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#5a7a6a', name:'生地黄', props:'性寒，味甘苦 | 归心、肝、肾经',
+              desc:'清热凉血，养阴生津。治热病伤阴、阴虚内热。',
+              tip:'常用10-30g。脾虚便溏者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#4a6a7a', name:'玄参', props:'性微寒，味甘苦咸 | 归肺、胃、肾经',
+              desc:'清热凉血，滋阴降火，解毒散结。治咽喉肿痛、瘰疬。',
+              tip:'常用10-15g。脾虚便溏者慎用。' },
+            { icon:'fa-solid fa-flower', color:'#c06080', name:'牡丹皮', props:'性微寒，味苦辛 | 归心、肝、肾经',
+              desc:'清热凉血，活血化瘀。治血热斑疹、瘀血肿痛。',
+              tip:'常用6-12g。孕妇慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a4a4a', name:'赤芍', props:'性微寒，味苦 | 归肝经',
+              desc:'清热凉血，散瘀止痛。治血热瘀滞、目赤肿痛。',
+              tip:'常用6-15g。孕妇慎用。' },
+            { icon:'fa-solid fa-flower', color:'#d08090', name:'连翘', props:'性微寒，味苦 | 归肺、心、小肠经',
+              desc:'清热解毒，消肿散结，疏散风热。「疮家圣药」。',
+              tip:'常用6-15g。脾胃虚寒者慎用。' },
+            { icon:'fa-solid fa-leaf', color:'#4a7a4a', name:'蒲公英', props:'性寒，味甘苦 | 归肝、胃经',
+              desc:'清热解毒，消肿散结，利湿通淋。治乳痈、疔毒。',
+              tip:'常用10-30g。阳虚外寒者忌用。' },
+            { icon:'fa-solid fa-leaf', color:'#3a6a3a', name:'大青叶', props:'性寒，味苦 | 归心、胃经',
+              desc:'清热解毒，凉血消斑。治热毒斑疹、咽喉肿痛。',
+              tip:'常用10-15g。脾胃虚寒者忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#5a7a4a', name:'板蓝根', props:'性寒，味苦 | 归心、胃经',
+              desc:'清热解毒，凉血利咽。抗病毒，治感冒流感、腮腺炎。',
+              tip:'常用10-15g。脾胃虚寒者慎用。' },
+            { icon:'fa-solid fa-leaf', color:'#6a9a6a', name:'鱼腥草', props:'性微寒，味辛 | 归肺经',
+              desc:'清热解毒，消痈排脓，利尿通淋。善治肺痈吐脓。',
+              tip:'常用15-30g。虚寒证者忌用。' },
+            // 泻下药
+            { icon:'fa-solid fa-seedling', color:'#7a6a3a', name:'大黄', props:'性寒，味苦 | 归脾、胃、大肠、肝、心包经',
+              desc:'泻下攻积，清热泻火，凉血解毒，逐瘀通经。将军之药。',
+              tip:'常用3-15g，后下。孕妇及经期忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a4a', name:'火麻仁', props:'性平，味甘 | 归脾、胃、大肠经',
+              desc:'润肠通便。常用于老人、产后及体弱便秘。',
+              tip:'常用10-15g，打碎煎服。' },
+            // 祛风湿药
+            { icon:'fa-solid fa-seedling', color:'#6a5a4a', name:'独活', props:'性微温，味辛苦 | 归肾、膀胱经',
+              desc:'祛风湿，止痛，解表。善治下半身风湿痹痛。',
+              tip:'常用3-10g。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a5a', name:'威灵仙', props:'性温，味辛咸 | 归膀胱经',
+              desc:'祛风湿，通经络，止痛，消骨鲠。治风湿痹痛之要药。',
+              tip:'常用3-10g。气血虚弱者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a7a5a', name:'防己', props:'性寒，味苦辛 | 归膀胱、肺经',
+              desc:'祛风湿，止痛，利水消肿。治水肿脚气、风湿痹痛。',
+              tip:'常用5-10g。食欲不振者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#5a6a5a', name:'秦艽', props:'性平，味辛苦 | 归胃、肝、胆经',
+              desc:'祛风湿，通经络，退虚热。治风湿痹痛、骨蒸潮热。',
+              tip:'常用6-12g。' },
+            { icon:'fa-solid fa-apple-whole', color:'#c07030', name:'木瓜', props:'性温，味酸 | 归肝、脾经',
+              desc:'舒筋活络，和胃化湿。治风湿痹痛、脚气水肿。',
+              tip:'常用6-10g。胃酸过多者慎用。' },
+            { icon:'fa-solid fa-tree', color:'#7a6a4a', name:'桑寄生', props:'性平，味苦甘 | 归肝、肾经',
+              desc:'祛风湿，补肝肾，强筋骨，安胎。治风湿痹痛、腰膝酸软。',
+              tip:'常用10-15g。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a3a', name:'五加皮', props:'性温，味辛苦 | 归肝、肾经',
+              desc:'祛风湿，补肝肾，强筋骨，利水。治风湿痹痛、水肿。',
+              tip:'常用5-10g。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a4a', name:'苍术', props:'性温，味辛苦 | 归脾、胃、肝经',
+              desc:'燥湿健脾，祛风散寒，明目。治湿阻中焦、风寒感冒。',
+              tip:'常用3-10g。阴虚内热者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a7a5a', name:'薏苡仁', props:'性凉，味甘淡 | 归脾、胃、肺经',
+              desc:'利水渗湿，健脾除痹，清热排脓。药食同源佳品。',
+              tip:'常用10-30g。孕妇慎用。' },
+            // 化湿药
+            { icon:'fa-solid fa-leaf', color:'#5a8a5a', name:'藿香', props:'性微温，味辛 | 归脾、胃、肺经',
+              desc:'芳香化湿，和中止呕，发表解暑。治暑湿感冒、呕吐。',
+              tip:'常用5-10g，后下。阴虚火旺者忌用。' },
+            { icon:'fa-solid fa-leaf', color:'#6a9a3a', name:'佩兰', props:'性平，味辛 | 归脾、胃、肺经',
+              desc:'芳香化湿，醒脾开胃，解暑。治湿阻中焦、口中甜腻。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-tree', color:'#5a4a3a', name:'厚朴', props:'性温，味辛苦 | 归脾、胃、肺、大肠经',
+              desc:'燥湿消痰，下气除满。治湿滞中焦、食积气滞。',
+              tip:'常用3-10g。气虚者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a4a', name:'砂仁', props:'性温，味辛 | 归脾、胃、肾经',
+              desc:'化湿开胃，温脾止泻，理气安胎。治脾胃气滞、妊娠恶阻。',
+              tip:'常用3-6g，后下。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a5a3a', name:'白豆蔻', props:'性温，味辛 | 归肺、脾、胃经',
+              desc:'化湿行气，温中止呕，开胃消食。治湿阻气滞、胃寒呕吐。',
+              tip:'常用3-6g，后下。阴虚火旺者忌用。' },
+            // 利水渗湿药
+            { icon:'fa-solid fa-seedling', color:'#7a6a5a', name:'泽泻', props:'性寒，味甘淡 | 归肾、膀胱经',
+              desc:'利水渗湿，泄热，化浊降脂。治水肿、高血脂。',
+              tip:'常用6-12g。肾虚精滑者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a5a4a', name:'猪苓', props:'性平，味甘淡 | 归肾、膀胱经',
+              desc:'利水渗湿。治小便不利、水肿泄泻。',
+              tip:'常用6-12g。无水湿者忌用。' },
+            { icon:'fa-solid fa-leaf', color:'#5a8a3a', name:'车前草', props:'性寒，味甘 | 归肝、肾、肺、小肠经',
+              desc:'清热利尿，凉血解毒。治热淋涩痛、暑湿泄泻。',
+              tip:'常用10-20g。肾虚滑精者慎用。' },
+            { icon:'fa-solid fa-leaf', color:'#5a7a4a', name:'金钱草', props:'性微寒，味甘咸 | 归肝、胆、肾、膀胱经',
+              desc:'利湿退黄，利尿通淋，解毒消肿。治石淋、黄疸。',
+              tip:'常用15-30g。' },
+            { icon:'fa-solid fa-leaf', color:'#6a8a4a', name:'茵陈', props:'性微寒，味辛苦 | 归脾、胃、肝、胆经',
+              desc:'清利湿热，利胆退黄。治黄疸之要药。',
+              tip:'常用6-15g。脾胃虚寒者慎用。' },
+            { icon:'fa-solid fa-apple-whole', color:'#d04040', name:'赤小豆', props:'性平，味甘酸 | 归心、小肠经',
+              desc:'利水消肿，解毒排脓。治水肿、黄疸、痈肿。',
+              tip:'常用10-30g。久食伤津。' },
+            { icon:'fa-solid fa-apple-whole', color:'#6a8a5a', name:'冬瓜皮', props:'性微寒，味甘 | 归肺、小肠经',
+              desc:'利尿消肿。治水肿胀满、小便不利。',
+              tip:'常用15-30g。' },
+            { icon:'fa-solid fa-leaf', color:'#6a7a3a', name:'玉米须', props:'性平，味甘 | 归膀胱、肝、胆经',
+              desc:'利水消肿，利湿退黄，降压降糖。治水肿、高血压。',
+              tip:'常用15-30g，泡水或煎服。' },
+            // 温里药
+            { icon:'fa-solid fa-seedling', color:'#6a4a3a', name:'附子', props:'性大热，味辛甘 | 归心、肾、脾经',
+              desc:'回阳救逆，补火助阳，散寒止痛。治亡阳证、阳虚诸症。',
+              tip:'常用3-15g，先煎。孕妇忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a3a', name:'干姜', props:'性热，味辛 | 归脾、胃、肾、心、肺经',
+              desc:'温中散寒，回阳通脉，温肺化饮。治胃寒呕吐、肺寒咳嗽。',
+              tip:'常用3-10g。阴虚内热者忌用。' },
+            { icon:'fa-solid fa-tree', color:'#5a4a3a', name:'肉桂', props:'性大热，味辛甘 | 归肾、脾、心、肝经',
+              desc:'补火助阳，引火归元，散寒止痛，温通经脉。治阳痿、虚喘。',
+              tip:'常用1-5g，后下。阴虚火旺者忌用。' },
+            { icon:'fa-solid fa-apple-whole', color:'#d04040', name:'吴茱萸', props:'性热，味辛苦 | 归肝、脾、胃、肾经',
+              desc:'散寒止痛，降逆止呕，助阳止泻。治头痛、胃寒呕吐。',
+              tip:'常用1-5g。阴虚火旺者忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a3a', name:'小茴香', props:'性温，味辛 | 归肝、肾、脾、胃经',
+              desc:'散寒止痛，理气和胃。治寒疝腹痛、胃寒胀痛。',
+              tip:'常用3-6g。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-flower', color:'#c06080', name:'丁香', props:'性温，味辛 | 归脾、胃、肾经',
+              desc:'温中降逆，散寒止痛，补肾助阳。治胃寒呃逆。',
+              tip:'常用1-3g。不宜与郁金同用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a3a', name:'花椒', props:'性温，味辛 | 归脾、胃、肾经',
+              desc:'温中止痛，杀虫止痒。治胃寒腹痛、湿疹瘙痒。',
+              tip:'常用3-6g。阴虚火旺者忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a4a2a', name:'胡椒', props:'性热，味辛 | 归胃、大肠经',
+              desc:'温中散寒，下气消痰。治胃寒呕吐、腹痛泄泻。',
+              tip:'常用2-5g。阴虚火旺者忌用。' },
+            // 理气药
+            { icon:'fa-solid fa-apple-whole', color:'#b08050', name:'青皮', props:'性温，味苦辛 | 归肝、胆、胃经',
+              desc:'疏肝破气，消积化滞。治肝气郁结、食积腹痛。',
+              tip:'常用3-10g。气虚者慎用。' },
+            { icon:'fa-solid fa-apple-whole', color:'#c07030', name:'枳实', props:'性微寒，味苦辛酸 | 归脾、胃、大肠经',
+              desc:'破气消积，化痰散痞。治食积停滞、胸腹胀满。',
+              tip:'常用3-10g。脾胃虚弱者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a4a', name:'木香', props:'性温，味辛苦 | 归脾、胃、大肠、胆经',
+              desc:'行气止痛，健脾消食。治脾胃气滞、泻痢里急后重。',
+              tip:'常用3-10g。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-tree', color:'#6a5a3a', name:'沉香', props:'性温，味辛苦 | 归脾、胃、肾经',
+              desc:'行气止痛，温中止呕，纳气平喘。治胸腹胀痛、虚喘。',
+              tip:'常用1-5g，后下。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-tree', color:'#7a6a4a', name:'檀香', props:'性温，味辛 | 归脾、胃、心、肺经',
+              desc:'行气温中，开胃止痛。治寒凝气滞之胸腹疼痛。',
+              tip:'常用1-3g，后下。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-tree', color:'#6a5a4a', name:'川楝子', props:'性寒，味苦 | 归肝、小肠、膀胱经',
+              desc:'疏肝泄热，行气止痛，杀虫。治肝气郁结、虫积腹痛。',
+              tip:'常用5-10g。脾胃虚寒者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a4a', name:'乌药', props:'性温，味辛 | 归肺、脾、肾、膀胱经',
+              desc:'行气止痛，温肾散寒。治寒凝气滞之胸腹胀痛、尿频。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a3a', name:'香附', props:'性平，味辛微苦甘 | 归肝、脾、三焦经',
+              desc:'疏肝解郁，调经止痛。妇科调经之要药。',
+              tip:'常用6-12g。' },
+            { icon:'fa-solid fa-apple-whole', color:'#c07030', name:'佛手', props:'性温，味辛苦 | 归肝、脾、胃、肺经',
+              desc:'疏肝理气，和胃止痛，燥湿化痰。治肝胃气痛、咳嗽。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-flower', color:'#d08090', name:'玫瑰花', props:'性温，味甘微苦 | 归肝、脾经',
+              desc:'行气解郁，和血止痛。治肝胃气痛、月经不调。',
+              tip:'常用3-6g，泡水代茶。阴虚火旺者慎用。' },
+            // 消食药
+            { icon:'fa-solid fa-apple-whole', color:'#d04040', name:'山楂', props:'性微温，味酸甘 | 归脾、胃、肝经',
+              desc:'消食健胃，行气散瘀，化浊降脂。善消肉食积滞。',
+              tip:'常用10-15g。胃酸过多、孕妇慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a4a', name:'神曲', props:'性温，味甘辛 | 归脾、胃经',
+              desc:'消食和胃。治饮食积滞、消化不良。',
+              tip:'常用6-15g。' },
+            { icon:'fa-solid fa-seedling', color:'#6a7a4a', name:'麦芽', props:'性平，味甘 | 归脾、胃经',
+              desc:'消食健胃，回乳消胀。善消米面薯芋积滞。',
+              tip:'常用10-15g。哺乳期妇女慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#5a6a3a', name:'谷芽', props:'性温，味甘 | 归脾、胃经',
+              desc:'消食和中，健脾开胃。善消谷食积滞。',
+              tip:'常用10-15g。' },
+            { icon:'fa-solid fa-leaf', color:'#6a8a4a', name:'鸡内金', props:'性平，味甘 | 归脾、胃、小肠、膀胱经',
+              desc:'健胃消食，涩精止遗，化石。消食积之要药。',
+              tip:'常用3-10g，研末冲服效果更佳。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a5a', name:'莱菔子', props:'性平，味辛甘 | 归脾、胃、肺经',
+              desc:'消食除胀，降气化痰。治食积气滞、咳嗽痰多。',
+              tip:'常用5-12g。气虚者慎用。' },
+            // 止血药
+            { icon:'fa-solid fa-leaf', color:'#5a7a5a', name:'大蓟', props:'性凉，味甘苦 | 归心、肝经',
+              desc:'凉血止血，散瘀解毒消痈。治血热出血、痈肿。',
+              tip:'常用10-15g。虚寒者忌用。' },
+            { icon:'fa-solid fa-leaf', color:'#6a8a5a', name:'小蓟', props:'性凉，味甘苦 | 归心、肝经',
+              desc:'凉血止血，散瘀解毒消痈。治尿血、血淋。',
+              tip:'常用10-15g。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a4a', name:'地榆', props:'性微寒，味苦酸 | 归肝、大肠经',
+              desc:'凉血止血，解毒敛疮。治便血、水火烫伤。',
+              tip:'常用10-15g。虚寒者忌用。' },
+            { icon:'fa-solid fa-flower', color:'#d08090', name:'槐花', props:'性微寒，味苦 | 归肝、大肠经',
+              desc:'凉血止血，清肝明目。治便血、痔血、头痛目赤。',
+              tip:'常用5-10g。脾胃虚寒者慎用。' },
+            { icon:'fa-solid fa-tree', color:'#5a4a3a', name:'侧柏叶', props:'性寒，味苦涩 | 归肺、肝、脾经',
+              desc:'凉血止血，化痰止咳。治各种出血、咳嗽。',
+              tip:'常用6-12g。' },
+            { icon:'fa-solid fa-seedling', color:'#7a7a5a', name:'白茅根', props:'性寒，味甘 | 归肺、胃、膀胱经',
+              desc:'凉血止血，清热利尿。治尿血、热淋、水肿。',
+              tip:'常用15-30g。' },
+            { icon:'fa-solid fa-seedling', color:'#6a5a3a', name:'三七', props:'性温，味甘微苦 | 归肝、胃经',
+              desc:'散瘀止血，消肿定痛。伤科要药，止血不留瘀。',
+              tip:'常用3-10g，研粉冲服。孕妇慎用。' },
+            { icon:'fa-solid fa-flower', color:'#c06080', name:'蒲黄', props:'性平，味甘 | 归肝、心包经',
+              desc:'止血，化瘀，通淋。治各种出血、瘀滞疼痛。',
+              tip:'常用3-10g，包煎。孕妇慎用。' },
+            { icon:'fa-solid fa-leaf', color:'#4a7a4a', name:'艾叶', props:'性温，味辛苦 | 归肝、脾、肾经',
+              desc:'温经止血，散寒止痛，调经安胎。妇科常用。',
+              tip:'常用3-10g。阴虚血热者慎用。' },
+            // 活血化瘀药
+            { icon:'fa-solid fa-seedling', color:'#6a5a4a', name:'川芎', props:'性温，味辛 | 归肝、胆、心包经',
+              desc:'活血行气，祛风止痛。血中之气药，治头痛要药。',
+              tip:'常用3-10g。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a3a', name:'延胡索', props:'性温，味辛苦 | 归肝、脾、心经',
+              desc:'活血散瘀，行气止痛。可治一身上下诸痛。',
+              tip:'常用3-10g，研粉冲服。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a4a', name:'郁金', props:'性寒，味辛苦 | 归肝、心、肺经',
+              desc:'活血止痛，行气解郁，清心凉血。治胸胁刺痛、热病神昏。',
+              tip:'常用3-10g。孕妇慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#d04040', name:'丹参', props:'性微寒，味苦 | 归心、心包、肝经',
+              desc:'活血祛瘀，通经止痛，清心除烦。治心血管疾病。',
+              tip:'常用10-15g。孕妇慎用。' },
+            { icon:'fa-solid fa-apple-whole', color:'#b08050', name:'桃仁', props:'性平，味苦甘 | 归心、肝、大肠经',
+              desc:'活血祛瘀，润肠通便，止咳平喘。治痛经、跌打损伤。',
+              tip:'常用5-10g。孕妇忌用。' },
+            { icon:'fa-solid fa-flower', color:'#d04040', name:'红花', props:'性温，味辛 | 归心、肝经',
+              desc:'活血通经，散瘀止痛。治痛经、跌打损伤、斑疹。',
+              tip:'常用3-10g。孕妇忌用。' },
+            { icon:'fa-solid fa-leaf', color:'#5a8a5a', name:'益母草', props:'性微寒，味辛苦 | 归肝、心包、膀胱经',
+              desc:'活血调经，利尿消肿。妇科经产之要药。',
+              tip:'常用10-15g。孕妇忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a7a5a', name:'牛膝', props:'性平，味苦甘酸 | 归肝、肾经',
+              desc:'逐瘀通经，补肝肾，强筋骨，引血下行。治腰膝酸痛。',
+              tip:'常用5-12g。孕妇慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a4a', name:'鸡血藤', props:'性温，味苦甘 | 归肝、肾经',
+              desc:'活血补血，调经止痛，舒筋活络。治月经不调、风湿痹痛。',
+              tip:'常用10-30g。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a3a', name:'王不留行', props:'性平，味苦 | 归肝、胃经',
+              desc:'活血通经，下乳消痈，利尿通淋。治产后乳汁不下。',
+              tip:'常用3-10g。孕妇慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#8a6a4a', name:'姜黄', props:'性温，味辛苦 | 归脾、肝经',
+              desc:'破血行气，通经止痛。治胸胁刺痛、风湿肩痛。',
+              tip:'常用3-10g。孕妇慎用。' },
+            { icon:'fa-solid fa-tree', color:'#6a5a3a', name:'乳香', props:'性温，味辛苦 | 归心、肝、脾经',
+              desc:'活血定痛，消肿生肌。治跌打损伤、疮疡溃破。',
+              tip:'常用3-10g。孕妇忌用。' },
+            { icon:'fa-solid fa-tree', color:'#5a4a3a', name:'没药', props:'性平，味辛苦 | 归心、肝、脾经',
+              desc:'散瘀定痛，消肿生肌。与乳香相须为用。',
+              tip:'常用3-10g。孕妇忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a4a', name:'骨碎补', props:'性温，味苦 | 归肝、肾经',
+              desc:'补肾强骨，活血疗伤。治骨折筋伤、肾虚腰痛。',
+              tip:'常用10-15g。阴虚火旺者慎用。' },
+            // 化痰止咳平喘药
+            { icon:'fa-solid fa-seedling', color:'#6a5a4a', name:'半夏', props:'性温，味辛 | 归脾、胃、肺经',
+              desc:'燥湿化痰，降逆止呕，消痞散结。治湿痰、呕吐。',
+              tip:'常用3-10g，姜制后使用。阴虚燥咳者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a4a', name:'天南星', props:'性温，味苦辛 | 归肺、肝、脾经',
+              desc:'燥湿化痰，祛风止痉，散结消肿。治风痰眩晕、抽搐。',
+              tip:'常用3-10g。孕妇慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a7a5a', name:'桔梗', props:'性平，味苦辛 | 归肺经',
+              desc:'宣肺祛痰，利咽排脓。治咳嗽痰多、咽喉肿痛。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-flower', color:'#d08090', name:'旋覆花', props:'性微温，味苦辛咸 | 归肺、脾、胃、大肠经',
+              desc:'降气化痰，降逆止呕。治咳喘痰多、噫气呕吐。',
+              tip:'常用3-10g，包煎。' },
+            { icon:'fa-solid fa-apple-whole', color:'#c07030', name:'瓜蒌', props:'性寒，味甘微苦 | 归肺、胃、大肠经',
+              desc:'清热化痰，宽胸散结，润肠通便。治胸痹、痰热咳嗽。',
+              tip:'常用10-20g。脾虚便溏者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a4a', name:'贝母', props:'性微寒，味甘苦 | 归肺、心经',
+              desc:'清热化痰，润肺止咳，散结消肿。治虚劳咳嗽、瘰疬。',
+              tip:'常用3-10g。不宜与乌头同用。' },
+            { icon:'fa-solid fa-leaf', color:'#5a8a3a', name:'竹茹', props:'性微寒，味甘 | 归肺、胃经',
+              desc:'清热化痰，除烦止呕。治痰热咳嗽、胃热呕吐。',
+              tip:'常用5-10g。' },
+            { icon:'fa-solid fa-leaf', color:'#4a7a4a', name:'竹沥', props:'性寒，味甘 | 归心、肺、肝经',
+              desc:'清热豁痰，定惊利窍。治中风痰迷、肺热痰壅。',
+              tip:'常用30-50ml，冲服。寒痰者忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a4a', name:'前胡', props:'性微寒，味苦辛 | 归肺经',
+              desc:'降气化痰，疏散风热。治痰热咳喘、风热感冒。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-apple-whole', color:'#b08050', name:'杏仁', props:'性微温，味苦 | 归肺、大肠经',
+              desc:'止咳平喘，润肠通便。治咳嗽气喘、肠燥便秘。',
+              tip:'常用3-10g。有小毒，不可过量。' },
+            { icon:'fa-solid fa-flower', color:'#a05070', name:'紫菀', props:'性温，味辛苦 | 归肺经',
+              desc:'润肺下气，化痰止咳。治咳嗽痰多、久咳不止。',
+              tip:'常用5-10g。' },
+            { icon:'fa-solid fa-flower', color:'#c06080', name:'款冬花', props:'性温，味辛 | 归肺经',
+              desc:'润肺下气，止咳化痰。治各种咳嗽。',
+              tip:'常用5-10g。' },
+            { icon:'fa-solid fa-leaf', color:'#6a8a4a', name:'枇杷叶', props:'性微寒，味苦 | 归肺、胃经',
+              desc:'清肺止咳，降逆止呕。治肺热咳嗽、胃热呕吐。',
+              tip:'常用5-10g，刷去毛。' },
+            { icon:'fa-solid fa-tree', color:'#7a6a4a', name:'桑白皮', props:'性寒，味甘 | 归肺经',
+              desc:'泻肺平喘，利水消肿。治肺热咳喘、水肿。',
+              tip:'常用6-12g。' },
+            { icon:'fa-solid fa-seedling', color:'#6a5a3a', name:'葶苈子', props:'性大寒，味辛苦 | 归肺、膀胱经',
+              desc:'泻肺平喘，行水消肿。治痰涎壅盛、胸腹积水。',
+              tip:'常用3-10g，包煎。' },
+            { icon:'fa-solid fa-apple-whole', color:'#6a8a5a', name:'白果', props:'性平，味甘苦涩 | 归肺、肾经',
+              desc:'敛肺定喘，止带缩尿。治哮喘痰嗽、白带尿频。',
+              tip:'常用5-10g。有小毒，不可生食。' },
+            // 安神药
+            { icon:'fa-solid fa-seedling', color:'#d04040', name:'朱砂', props:'性微寒，味甘 | 归心经',
+              desc:'清心镇惊，安神解毒。治心悸失眠、惊风癫痫。',
+              tip:'常用0.1-0.5g，研末冲服。不可过量久服。' },
+            { icon:'fa-solid fa-seedling', color:'#5a5a6a', name:'磁石', props:'性寒，味咸 | 归心、肝、肾经',
+              desc:'镇惊安神，平肝潜阳，聪耳明目。治头晕耳鸣、心悸。',
+              tip:'常用15-30g，打碎先煎。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a5a', name:'龙骨', props:'性平，味甘涩 | 归心、肝、肾经',
+              desc:'镇惊安神，平肝潜阳，收敛固涩。治心悸失眠、盗汗。',
+              tip:'常用15-30g，先煎。' },
+            { icon:'fa-solid fa-apple-whole', color:'#b08050', name:'酸枣仁', props:'性平，味甘酸 | 归肝、胆、心经',
+              desc:'养心安神，敛汗生津。治失眠惊悸之要药。',
+              tip:'常用10-15g，打碎煎服。' },
+            { icon:'fa-solid fa-apple-whole', color:'#c07030', name:'柏子仁', props:'性平，味甘 | 归心、肾、大肠经',
+              desc:'养心安神，润肠通便。治虚烦失眠、肠燥便秘。',
+              tip:'常用6-12g。便溏者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a5a4a', name:'远志', props:'性温，味辛苦 | 归心、肾、肺经',
+              desc:'安神益智，祛痰开窍，消散痈肿。治健忘、咳嗽痰多。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-tree', color:'#6a6a4a', name:'合欢皮', props:'性平，味甘 | 归心、肝、肺经',
+              desc:'解郁安神，活血消肿。治忿怒忧郁、失眠跌打。',
+              tip:'常用6-12g。' },
+            { icon:'fa-solid fa-leaf', color:'#5a8a5a', name:'夜交藤', props:'性平，味甘 | 归心、肝经',
+              desc:'养心安神，祛风通络。治失眠多梦、风湿痹痛。',
+              tip:'常用9-15g。' },
+            // 平肝息风药
+            { icon:'fa-solid fa-seedling', color:'#7a7a5a', name:'石决明', props:'性寒，味咸 | 归肝经',
+              desc:'平肝潜阳，清肝明目。治头晕目眩、目赤翳障。',
+              tip:'常用6-20g，打碎先煎。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a5a', name:'牡蛎', props:'性微寒，味咸 | 归肝、胆、肾经',
+              desc:'重镇安神，平肝潜阳，软坚散结。治眩晕、瘰疬。',
+              tip:'常用15-30g，打碎先煎。' },
+            { icon:'fa-solid fa-seedling', color:'#5a5a4a', name:'代赭石', props:'性寒，味苦 | 归肝、心经',
+              desc:'平肝潜阳，重镇降逆，凉血止血。治眩晕呕吐、呃逆。',
+              tip:'常用10-30g，打碎先煎。' },
+            { icon:'fa-solid fa-seedling', color:'#6a7a5a', name:'天麻', props:'性平，味甘 | 归肝经',
+              desc:'息风止痉，平抑肝阳，祛风通络。治眩晕头痛之要药。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-seedling', color:'#5a6a3a', name:'钩藤', props:'性凉，味甘 | 归肝、心包经',
+              desc:'息风定惊，清热平肝。治肝阳上亢之头痛眩晕。',
+              tip:'常用3-12g，后下。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a4a', name:'全蝎', props:'性平，味辛 | 归肝经',
+              desc:'息风镇痉，攻毒散结，通络止痛。治抽搐痉挛、头痛。',
+              tip:'常用1-3g，研末吞服。孕妇忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a5a3a', name:'蜈蚣', props:'性温，味辛 | 归肝经',
+              desc:'息风镇痉，攻毒散结，通络止痛。治痉挛抽搐、疮疡。',
+              tip:'常用1-3g。孕妇忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a4a', name:'僵蚕', props:'性平，味咸辛 | 归肝、肺经',
+              desc:'息风止痉，祛风止痛，化痰散结。治惊风抽搐、面瘫。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a4a', name:'地龙', props:'性寒，味咸 | 归肝、脾、膀胱经',
+              desc:'清热定惊，通络平喘，利尿。治高热惊痫、关节痹痛。',
+              tip:'常用5-10g。' },
+            { icon:'fa-solid fa-leaf', color:'#5a7a3a', name:'罗布麻', props:'性微寒，味甘苦 | 归肝经',
+              desc:'平肝安神，清热利尿。治高血压、心悸失眠。',
+              tip:'常用3-10g，泡水代茶。' },
+            // 开窍药
+            { icon:'fa-solid fa-seedling', color:'#6a4a3a', name:'冰片', props:'性微寒，味辛苦 | 归心、脾、肺经',
+              desc:'开窍醒神，清热止痛。治热病神昏、咽喉肿痛。',
+              tip:'常用0.15-0.3g，入丸散。孕妇慎用。' },
+            { icon:'fa-solid fa-tree', color:'#6a5a3a', name:'苏合香', props:'性温，味辛 | 归心、脾经',
+              desc:'开窍辟秽，止痛。治寒闭神昏、胸腹冷痛。',
+              tip:'常用0.3-1g，入丸散。' },
+            { icon:'fa-solid fa-seedling', color:'#5a7a5a', name:'石菖蒲', props:'性温，味辛苦 | 归心、胃经',
+              desc:'开窍豁痰，醒神益智，化湿开胃。治健忘、耳鸣。',
+              tip:'常用3-10g。' },
+            // 补虚药 - 补气
+            { icon:'fa-solid fa-seedling', color:'#8a6a4a', name:'人参', props:'性微温，味甘微苦 | 归脾、肺、心、肾经',
+              desc:'大补元气，复脉固脱，补脾益肺，生津安神。补气第一要药。',
+              tip:'常用3-10g，文火另煎。实证忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a5a', name:'西洋参', props:'性凉，味甘微苦 | 归心、肺、肾经',
+              desc:'补气养阴，清热生津。治阴虚火旺、气阴两伤。',
+              tip:'常用3-6g，泡水或含服。' },
+            { icon:'fa-solid fa-seedling', color:'#6a7a5a', name:'太子参', props:'性平，味甘微苦 | 归脾、肺经',
+              desc:'益气健脾，生津润肺。清补之品，适合小儿及体弱者。',
+              tip:'常用10-30g。' },
+            { icon:'fa-solid fa-seedling', color:'#a08030', name:'白术', props:'性温，味甘苦 | 归脾、胃经',
+              desc:'健脾益气，燥湿利水，止汗安胎。治脾虚食少、泄泻。',
+              tip:'常用6-12g。阴虚内热者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#5a6a4a', name:'甘草', props:'性平，味甘 | 归心、肺、脾、胃经',
+              desc:'补脾益气，清热解毒，祛痰止咳，缓急止痛，调和诸药。国老之称。',
+              tip:'常用2-10g。湿盛胀满者忌用。' },
+            { icon:'fa-solid fa-apple-whole', color:'#d04040', name:'大枣', props:'性温，味甘 | 归脾、胃经',
+              desc:'补中益气，养血安神。药食同源，调和百药。',
+              tip:'每日3-5颗。糖尿病人适量。' },
+            { icon:'fa-solid fa-seedling', color:'#7a7a5a', name:'扁豆', props:'性微温，味甘 | 归脾、胃经',
+              desc:'健脾化湿，和中消暑。治脾虚泄泻、暑湿呕吐。',
+              tip:'常用10-20g。' },
+            // 补虚药 - 补阳
+            { icon:'fa-solid fa-seedling', color:'#6a5a3a', name:'鹿茸', props:'性温，味甘咸 | 归肾、肝经',
+              desc:'壮肾阳，益精血，强筋骨，调冲任。补肾阳之要药。',
+              tip:'常用1-3g，研末冲服。阴虚火旺者忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a4a', name:'巴戟天', props:'性微温，味甘辛 | 归肾、肝经',
+              desc:'补肾阳，强筋骨，祛风湿。治阳痿遗精、腰膝酸软。',
+              tip:'常用3-10g。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-leaf', color:'#5a8a5a', name:'淫羊藿', props:'性温，味辛甘 | 归肾、肝经',
+              desc:'补肾阳，强筋骨，祛风湿。治阳痿、风湿痹痛。',
+              tip:'常用6-10g。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-tree', color:'#6a5a3a', name:'杜仲', props:'性温，味甘 | 归肝、肾经',
+              desc:'补肝肾，强筋骨，安胎。治腰膝酸痛之要药。',
+              tip:'常用10-15g。' },
+            { icon:'fa-solid fa-seedling', color:'#5a6a4a', name:'续断', props:'性微温，味苦辛 | 归肝、肾经',
+              desc:'补肝肾，强筋骨，续折伤，止崩漏。伤科续骨要药。',
+              tip:'常用10-15g。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a4a', name:'肉苁蓉', props:'性温，味甘咸 | 归肾、大肠经',
+              desc:'补肾阳，益精血，润肠通便。温补不燥之佳品。',
+              tip:'常用6-10g。阴虚火旺者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a5a4a', name:'补骨脂', props:'性温，味辛苦 | 归肾、脾经',
+              desc:'补肾壮阳，固精缩尿，温脾止泻。治腰膝冷痛、五更泄。',
+              tip:'常用6-10g。阴虚火旺者忌用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a5a', name:'益智仁', props:'性温，味辛 | 归肾、脾经',
+              desc:'暖肾固精缩尿，温脾开胃摄唾。治尿频、遗尿。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-seedling', color:'#5a7a5a', name:'菟丝子', props:'性平，味甘 | 归肝、肾、脾经',
+              desc:'补肾益精，养肝明目，止泻安胎。平补肝肾之良药。',
+              tip:'常用6-12g。' },
+            { icon:'fa-solid fa-seedling', color:'#6a7a4a', name:'沙苑子', props:'性温，味甘 | 归肝、肾经',
+              desc:'补肾助阳，固精缩尿，养肝明目。治遗精早泄、目暗。',
+              tip:'常用6-12g。' },
+            // 补虚药 - 补血
+            { icon:'fa-solid fa-seedling', color:'#4a6a8a', name:'熟地黄', props:'性微温，味甘 | 归肝、肾经',
+              desc:'补血滋阴，益精填髓。补血要药，治血虚萎黄、肝肾阴虚。',
+              tip:'常用10-30g。脾胃虚弱者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a5a3a', name:'何首乌', props:'性微温，味苦甘涩 | 归肝、心、肾经',
+              desc:'补肝肾，益精血，乌须发，强筋骨。制用补益，生用通便。',
+              tip:'常用10-20g。脾虚便溏者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#6a7a5a', name:'白芍', props:'性微寒，味苦酸 | 归肝、脾经',
+              desc:'养血调经，敛阴止汗，柔肝止痛，平抑肝阳。治血虚痛经。',
+              tip:'常用6-15g。不宜与藜芦同用。' },
+            { icon:'fa-solid fa-seedling', color:'#8a6a4a', name:'阿胶', props:'性平，味甘 | 归肺、肝、肾经',
+              desc:'补血滋阴，润燥止血。补血圣药，治血虚诸证。',
+              tip:'常用3-10g，烊化冲服。脾胃虚弱者慎用。' },
+            { icon:'fa-solid fa-apple-whole', color:'#d04040', name:'龙眼肉', props:'性温，味甘 | 归心、脾经',
+              desc:'补益心脾，养血安神。治思虑过度、失眠健忘。',
+              tip:'每日5-10颗。阴虚火旺者少食。' },
+            // 补虚药 - 补阴
+            { icon:'fa-solid fa-seedling', color:'#6a7a6a', name:'沙参', props:'性微寒，味甘 | 归肺、胃经',
+              desc:'养阴清肺，益胃生津。治肺热燥咳、胃阴不足。',
+              tip:'常用10-15g。' },
+            { icon:'fa-solid fa-seedling', color:'#4a7a6a', name:'麦冬', props:'性微寒，味甘微苦 | 归心、肺、胃经',
+              desc:'养阴润肺，益胃生津，清心除烦。治阴虚咳嗽、心烦失眠。',
+              tip:'常用6-12g。' },
+            { icon:'fa-solid fa-seedling', color:'#5a7a7a', name:'天冬', props:'性寒，味甘苦 | 归肺、肾经',
+              desc:'养阴润燥，清肺生津。治肺燥干咳、阴虚消渴。',
+              tip:'常用6-12g。脾虚便溏者慎用。' },
+            { icon:'fa-solid fa-seedling', color:'#7a7a5a', name:'玉竹', props:'性微寒，味甘 | 归肺、胃经',
+              desc:'养阴润燥，生津止渴。治阴虚燥咳、消渴。',
+              tip:'常用6-12g。脾虚者慎用。' },
+            { icon:'fa-solid fa-flower', color:'#d08090', name:'黄精', props:'性平，味甘 | 归脾、肺、肾经',
+              desc:'补气养阴，健脾润肺，益肾。药食同源，延年益寿佳品。',
+              tip:'常用10-20g。脾虚有湿者慎用。' },
+            { icon:'fa-solid fa-leaf', color:'#5a7a4a', name:'墨旱莲', props:'性寒，味甘酸 | 归肝、肾经',
+              desc:'滋补肝肾，凉血止血。治须发早白、阴虚血热。',
+              tip:'常用6-12g。' },
+            { icon:'fa-solid fa-apple-whole', color:'#8a4070', name:'女贞子', props:'性凉，味甘苦 | 归肝、肾经',
+              desc:'滋补肝肾，明目乌发。治肝肾阴虚之头晕目眩。',
+              tip:'常用6-12g。' },
+            { icon:'fa-solid fa-seedling', color:'#5a6a5a', name:'龟甲', props:'性微寒，味甘咸 | 归肝、肾、心经',
+              desc:'滋阴潜阳，益肾强骨，养血补心。治阴虚阳亢、骨蒸盗汗。',
+              tip:'常用10-25g，打碎先煎。' },
+            { icon:'fa-solid fa-seedling', color:'#6a6a5a', name:'鳖甲', props:'性微寒，味咸 | 归肝、肾经',
+              desc:'滋阴潜阳，退热除蒸，软坚散结。治阴虚发热、癥瘕。',
+              tip:'常用10-25g，打碎先煎。' },
+            // 收涩药
+            { icon:'fa-solid fa-apple-whole', color:'#b08050', name:'五味子', props:'性温，味酸甘 | 归肺、心、肾经',
+              desc:'收敛固涩，益气生津，补肾宁心。止汗止泻止咳之要药。',
+              tip:'常用2-6g。表邪未解者慎用。' },
+            { icon:'fa-solid fa-apple-whole', color:'#6a7a3a', name:'乌梅', props:'性平，味酸涩 | 归肝、脾、肺、大肠经',
+              desc:'敛肺止咳，涩肠止泻，生津止渴，安蛔止痛。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-leaf', color:'#5a7a5a', name:'五倍子', props:'性寒，味酸涩 | 归肺、大肠、肾经',
+              desc:'敛肺降火，涩肠止泻，固精止遗，敛汗止血。',
+              tip:'常用3-6g，研末冲服。' },
+            { icon:'fa-solid fa-apple-whole', color:'#7a5a3a', name:'诃子', props:'性平，味苦酸涩 | 归肺、大肠经',
+              desc:'涩肠止泻，敛肺止咳，降火利咽。治久泻久痢、失音。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-apple-whole', color:'#c07030', name:'石榴皮', props:'性温，味酸涩 | 归大肠经',
+              desc:'涩肠止泻，止血，驱虫。治久泻久痢、便血。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-apple-whole', color:'#6a5a3a', name:'肉豆蔻', props:'性温，味辛 | 归脾、胃、大肠经',
+              desc:'温中行气，涩肠止泻。治虚寒久泻、胃寒胀痛。',
+              tip:'常用3-10g。' },
+            { icon:'fa-solid fa-apple-whole', color:'#d04040', name:'山茱萸', props:'性微温，味酸涩 | 归肝、肾经',
+              desc:'补益肝肾，收涩固脱。治腰膝酸痛、遗尿虚汗。',
+              tip:'常用6-12g。' },
+            { icon:'fa-solid fa-apple-whole', color:'#b08050', name:'金樱子', props:'性平，味酸甘涩 | 归肾、膀胱、大肠经',
+              desc:'固精缩尿，固崩止带，涩肠止泻。治遗精遗尿。',
+              tip:'常用6-12g。' },
+            { icon:'fa-solid fa-seedling', color:'#6a9a6a', name:'芡实', props:'性平，味甘涩 | 归脾、肾经',
+              desc:'益肾固精，补脾止泻，除湿止带。药食同源佳品。',
+              tip:'常用10-15g。' },
+            { icon:'fa-solid fa-seedling', color:'#7a6a5a', name:'海螵蛸', props:'性温，味咸涩 | 归脾、肾经',
+              desc:'收敛止血，涩精止带，制酸止痛。治胃酸过多、崩漏。',
+              tip:'常用5-10g，研末冲服。' },
+        ];
+
+        // ---------- 每日随机种子（基于日期，确保同一天一致） ----------
+        function dailySeed() {
+            const d = new Date();
+            return d.getFullYear() * 10000 + (d.getMonth()+1) * 100 + d.getDate();
+        }
+
+        function pickN(arr, n) {
+            const copy = [...arr];
+            const seed = dailySeed();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = (seed * 7 + i * 13) % (i + 1);
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy.slice(0, n);
+        }
+
+        // ---------- 5. 随机生成食谱（移至 initRecipeTags 中处理） ----------
+        // 替换为标签筛选系统
+
+        // ---------- 6. 随机生成穴位 ----------
+        (function initAcupoints() {
+            const grid = document.getElementById('acupointGrid');
+            if (!grid) return;
+            const picked = pickN(ACUPOINTS, 2);
+            grid.innerHTML = picked.map(a => `
+                <div class="acupoint-card">
+                    <div class="icon-wrap"><i class="${a.icon}"></i></div>
+                    <div class="info">
+                        <div class="name">${a.name}</div>
+                        <div class="method">${a.detail}</div>
+                    </div>
+                </div>
+            `).join('');
+        })();
+
+        // ---------- 7. 随机健康小贴士 ----------
+        (function initHealthTips() {
+            const seed = dailySeed();
+            const tips = document.querySelectorAll('.health-item .tip');
+            const keys = ['bp', 'bs', 'hr', 'ch', 'ur', 'ox', 'bmi'];
+            tips.forEach((el, i) => {
+                const key = keys[i] || 'bp';
+                const pool = HEALTH_TIPS[key] || HEALTH_TIPS.bp;
+                el.innerHTML = '<i class="fa-solid fa-circle-check"></i> ' + pool[(seed + i * 7) % pool.length];
+            });
+        })();
+
+        // ---------- 节气养生（基于当前日期自动匹配） ----------
+        (function initSolarTerm() {
+            const box = document.getElementById('solarTermBox');
+            if (!box) return;
+            const now = new Date();
+            const m = now.getMonth() + 1;
+            const d = now.getDate();
+            // 找最近的节气
+            let best = SOLAR_TERMS[0];
+            let bestDiff = 366;
+            SOLAR_TERMS.forEach(st => {
+                // 构建该节气今年的日期对象（跨年处理用年首年尾距离）
+                let y = now.getFullYear();
+                if (st.month === 1 && m === 12) y++;
+                if (st.month === 12 && m === 1) y--;
+                const stDate = new Date(y, st.month - 1, st.day);
+                const diff = Math.abs(stDate - now) / (1000 * 60 * 60 * 24);
+                if (diff < bestDiff) { bestDiff = diff; best = st; }
+            });
+            box.innerHTML = `
+                <div class="st-badge">
+                    <div class="st-name">${best.name}</div>
+                    <div class="st-date">${best.date}</div>
+                </div>
+                <div class="st-detail">
+                    <p>${best.desc}</p>
+                    <div class="st-tags">
+                        <span><i class="fa-solid fa-utensils"></i> ${best.diet}</span>
+                    </div>
+                    <div class="st-tags">
+                        <span><i class="fa-solid fa-bed"></i> ${best.life}</span>
+                    </div>
+                    <div class="st-tags">
+                        <span><i class="fa-solid fa-flag"></i> ${best.custom}</span>
+                    </div>
+                </div>
+            `;
+        })();
+
+        // ---------- 今日运动 ----------
+        (function initExercise() {
+            const grid = document.getElementById('exerciseGrid');
+            if (!grid) return;
+            const picked = pickN(EXERCISES, 2);
+            grid.innerHTML = picked.map(ex => `
+                <div class="exercise-card">
+                    <div class="ex-name"><i class="${ex.icon}"></i> ${ex.name}</div>
+                    <ol class="ex-steps">${ex.steps.map(s => '<li>' + s + '</li>').join('')}</ol>
+                </div>
+            `).join('');
+        })();
+
+        // ---------- 中药食材百科（支持搜索） ----------
+        (function initHerb() {
+            const grid = document.getElementById('herbGrid');
+            const input = document.getElementById('herbSearch');
+            const count = document.getElementById('herbCount');
+            if (!grid) return;
+
+            function render(filter) {
+                const kw = (filter || '').trim().toLowerCase();
+                const all = kw ? HERBS.filter(h =>
+                    h.name.includes(kw) || h.props.includes(kw)
+                ) : HERBS;
+                const shown = kw ? all : all.slice(0, 8);
+                grid.innerHTML = shown.map(h => `
+                    <div class="herb-card">
+                        <div class="h-name"><i class="${h.icon}" style="color:${h.color};"></i> ${h.name}</div>
+                        <div class="h-props">${h.props}</div>
+                        <div class="h-desc">${h.desc}</div>
+                        <div class="h-tip"><i class="fa-solid fa-circle-info"></i> ${h.tip}</div>
+                    </div>
+                `).join('');
+                if (count) {
+                    if (kw) {
+                        count.textContent = '找到 ' + all.length + ' 条结果';
+                    } else {
+                        count.textContent = '展示 8 / ' + HERBS.length + ' 味 · 搜索查看全部';
+                    }
+                }
+            }
+
+            render('');
+            if (input) {
+                input.addEventListener('input', function() { render(this.value); });
+            }
+        })();
+
+        // ---------- 子午流注时辰表 ----------
+        (function initMeridian() {
+            const container = document.getElementById('meridianClock');
+            const nowEl = document.getElementById('meridianNow');
+            if (!container) return;
+
+            const PERIODS = [
+                { name:'子时', time:'23:00-01:00', organ:'胆经', icon:'fa-solid fa-moon', action:'安睡养胆', do:'熟睡养阳气', avoid:'熬夜、吃夜宵' },
+                { name:'丑时', time:'01:00-03:00', organ:'肝经', icon:'fa-solid fa-moon', action:'熟睡养肝', do:'深度睡眠助排毒', avoid:'熬夜、饮酒' },
+                { name:'寅时', time:'03:00-05:00', organ:'肺经', icon:'fa-solid fa-wind', action:'深睡养肺', do:'睡眠为主，咳喘者注意保暖', avoid:'过早起床运动' },
+                { name:'卯时', time:'05:00-07:00', organ:'大肠经', icon:'fa-solid fa-toilet', action:'起床排便', do:'起床喝温水、排便', avoid:'赖床不起' },
+                { name:'辰时', time:'07:00-09:00', organ:'胃经', icon:'fa-solid fa-utensils', action:'吃早餐', do:'吃一顿营养早餐', avoid:'不吃早餐' },
+                { name:'巳时', time:'09:00-11:00', organ:'脾经', icon:'fa-solid fa-brain', action:'工作学习', do:'脑力活动最佳时间', avoid:'久坐不动' },
+                { name:'午时', time:'11:00-13:00', organ:'心经', icon:'fa-solid fa-heart', action:'午休养心', do:'午饭七分饱，午睡30分钟', avoid:'剧烈运动、大喜大悲' },
+                { name:'未时', time:'13:00-15:00', organ:'小肠经', icon:'fa-solid fa-bed', action:'小憩养神', do:'简单活动、喝水', avoid:'午餐过饱、立即躺下' },
+                { name:'申时', time:'15:00-17:00', organ:'膀胱经', icon:'fa-solid fa-person-walking', action:'运动排毒', do:'适量运动、多喝水', avoid:'憋尿、久坐' },
+                { name:'酉时', time:'17:00-19:00', organ:'肾经', icon:'fa-solid fa-droplet', action:'补肾养精', do:'休息放松、温水泡脚', avoid:'过度劳累' },
+                { name:'戌时', time:'19:00-21:00', organ:'心包经', icon:'fa-solid fa-hand-holding-heart', action:'放松心情', do:'散步、听音乐、与家人聊天', avoid:'剧烈运动、情绪激动' },
+                { name:'亥时', time:'21:00-23:00', organ:'三焦经', icon:'fa-solid fa-bed', action:'准备入睡', do:'放下手机、温水泡脚、准备入睡', avoid:'熬夜、看刺激内容' },
+            ];
+
+            function getCurrentPeriod() {
+                const h = new Date().getHours();
+                const m = new Date().getMinutes();
+                const total = h * 60 + m;
+                // 子时 23:00-01:00 (1380-1500, 0-60)
+                const ranges = [
+                    [1380, 1500], [0, 180], [180, 300], [300, 420], [420, 540],
+                    [540, 660], [660, 780], [780, 900], [900, 1020], [1020, 1140],
+                    [1140, 1260], [1260, 1380]
+                ];
+                for (let i = 0; i < ranges.length; i++) {
+                    const [start, end] = ranges[i];
+                    let t = total;
+                    if (start > end) { // 跨天（子时）
+                        if (t >= start || t < end) return i;
+                    } else {
+                        if (t >= start && t < end) return i;
+                    }
+                }
+                return 0;
+            }
+
+            function render() {
+                const nowIdx = getCurrentPeriod();
+                container.innerHTML = PERIODS.map((p, i) => `
+                    <div class="mp${i === nowIdx ? ' active' : ''}">
+                        <div class="mp-time">${p.time}</div>
+                        <div class="mp-name">${p.name}</div>
+                        <div class="mp-organ"><i class="${p.icon}"></i> ${p.organ}</div>
+                        <div class="mp-do">宜：${p.do}<br>忌：${p.avoid}</div>
+                    </div>
+                `).join('');
+
+                if (nowEl) {
+                    const p = PERIODS[nowIdx];
+                    nowEl.innerHTML = '🕐 现在是 <strong>' + p.name + '（' + p.time + '）</strong>，' + p.organ + '当令。' +
+                        '建议：' + p.action + '。' + p.do + '，' + p.avoid + '。';
+                }
+            }
+
+            render();
+            // 每5分钟刷新
+            setInterval(render, 300000);
+        })();
+
+        // ---------- 健康自测小问卷 ----------
+        const QUIZ_QUESTIONS = [
+            { q:'您每天的睡眠时间大约是？', opts:[{t:'不足5小时',s:1},{t:'5-6小时',s:2},{t:'7-8小时',s:3}],
+              cat:'sleep', advice:'建议每天保证7-8小时睡眠，睡前温水泡脚有助于入睡。' },
+            { q:'您入睡是否困难？', opts:[{t:'经常躺1小时以上睡不着',s:1},{t:'偶尔入睡慢',s:2},{t:'倒头就睡',s:3}],
+              cat:'sleep', advice:'' },
+            { q:'您半夜容易醒吗？', opts:[{t:'每晚醒好几次',s:1},{t:'偶尔醒一次',s:2},{t:'一觉到天亮',s:3}],
+              cat:'sleep', advice:'' },
+            { q:'您有午睡习惯吗？', opts:[{t:'不午睡',s:1},{t:'午睡超过1小时',s:2},{t:'午睡30-60分钟',s:3}],
+              cat:'sleep', advice:'午睡建议30-60分钟，过久反而影响夜间睡眠。' },
+            { q:'您睡前看手机或电视吗？', opts:[{t:'看到睡着',s:1},{t:'看30分钟以上',s:2},{t:'睡前基本不看',s:3}],
+              cat:'sleep', advice:'' },
+            { q:'您睡觉打呼噜吗？', opts:[{t:'经常打呼噜很响',s:1},{t:'偶尔打',s:2},{t:'不打呼噜',s:3}],
+              cat:'sleep', advice:'严重打呼噜可能是睡眠呼吸暂停，建议到医院检查。' },
+            { q:'您早上起床后精神如何？', opts:[{t:'觉得很累没睡够',s:1},{t:'一般般',s:2},{t:'精神饱满',s:3}],
+              cat:'sleep', advice:'' },
+            { q:'您是否经常做噩梦？', opts:[{t:'经常做噩梦',s:1},{t:'偶尔',s:2},{t:'很少或不做',s:3}],
+              cat:'sleep', advice:'' },
+            { q:'您睡觉时手脚容易冰凉吗？', opts:[{t:'常年冰凉',s:1},{t:'冬天才这样',s:2},{t:'不会',s:3}],
+              cat:'sleep', advice:'睡前热水泡脚可以改善手脚冰凉，促进睡眠。' },
+            { q:'您的卧室环境安静吗？', opts:[{t:'很吵经常被吵醒',s:1},{t:'有时有噪音',s:2},{t:'很安静',s:3}],
+              cat:'sleep', advice:'' },
+            { q:'您每天的饮水量大约是？', opts:[{t:'不足3杯',s:1},{t:'3-5杯',s:2},{t:'6-8杯',s:3}],
+              cat:'diet', advice:'建议每天喝6-8杯温水（约1500-2000ml），晨起一杯尤其重要。' },
+            { q:'您每餐蔬菜摄入量？', opts:[{t:'基本不吃',s:1},{t:'偶尔吃一点',s:2},{t:'每餐都有蔬菜',s:3}],
+              cat:'diet', advice:'' },
+            { q:'您每天吃水果吗？', opts:[{t:'基本不吃',s:1},{t:'偶尔吃',s:2},{t:'每天吃',s:3}],
+              cat:'diet', advice:'每天吃200-300g水果，多样化搭配更营养。' },
+            { q:'您喜欢吃腌制食品吗？', opts:[{t:'经常吃',s:1},{t:'偶尔吃',s:2},{t:'基本不吃',s:3}],
+              cat:'diet', advice:'腌制食品含盐量高，建议少吃，多食新鲜食材。' },
+            { q:'您早餐通常怎么吃？', opts:[{t:'不吃早餐',s:1},{t:'随便凑合',s:2},{t:'营养均衡',s:3}],
+              cat:'diet', advice:'早餐是一天中最重要的一餐，建议有主食、蛋白质和蔬果。' },
+            { q:'您吃饭的速度？', opts:[{t:'狼吞虎咽',s:1},{t:'正常速度',s:2},{t:'细嚼慢咽',s:3}],
+              cat:'diet', advice:'' },
+            { q:'您每餐的食量如何？', opts:[{t:'吃到撑',s:1},{t:'七八分饱',s:2},{t:'适量刚好',s:3}],
+              cat:'diet', advice:'建议每餐七八分饱，少食多餐更有助消化。' },
+            { q:'您喜欢吃油炸食品吗？', opts:[{t:'经常吃',s:1},{t:'偶尔吃',s:2},{t:'基本不吃',s:3}],
+              cat:'diet', advice:'油炸食品高脂肪高热量，建议尽量少吃。' },
+            { q:'您每天喝牛奶或豆浆吗？', opts:[{t:'不喝',s:1},{t:'偶尔喝',s:2},{t:'每天喝',s:3}],
+              cat:'diet', advice:'牛奶和豆浆是优质蛋白和钙的来源，建议每天一杯。' },
+            { q:'您喜欢吃甜食吗？', opts:[{t:'非常喜欢经常吃',s:1},{t:'偶尔吃',s:2},{t:'不太喜欢',s:3}],
+              cat:'diet', advice:'过多糖分摄入增加糖尿病风险，建议控制甜食。' },
+            { q:'您吃饭口味偏咸吗？', opts:[{t:'偏咸',s:1},{t:'适中',s:2},{t:'偏淡',s:3}],
+              cat:'diet', advice:'高盐饮食是高血压的重要诱因，建议每日食盐不超过5g。' },
+            { q:'您有喝汤的习惯吗？', opts:[{t:'不喝汤',s:1},{t:'喝油汤',s:2},{t:'喝清淡汤',s:3}],
+              cat:'diet', advice:'' },
+            { q:'您吃粗粮吗？', opts:[{t:'基本不吃',s:1},{t:'偶尔吃',s:2},{t:'经常吃',s:3}],
+              cat:'diet', advice:'粗粮富含膳食纤维，建议日常搭配食用。' },
+            { q:'您会吃剩菜剩饭吗？', opts:[{t:'经常吃',s:1},{t:'偶尔',s:2},{t:'基本不吃',s:3}],
+              cat:'diet', advice:'剩菜中亚硝酸盐含量增加，建议现做现吃。' },
+            { q:'您有吃保健品的习惯吗？', opts:[{t:'乱吃一通',s:1},{t:'按需吃',s:2},{t:'以食补为主',s:3}],
+              cat:'diet', advice:'保健品不能代替均衡饮食，建议在医生指导下选用。' },
+            { q:'您每周运动几次？', opts:[{t:'基本不运动',s:1},{t:'1-2次',s:2},{t:'3次以上',s:3}],
+              cat:'exercise', advice:'建议每周运动3-5次，每次30分钟左右。' },
+            { q:'您每天户外活动时间？', opts:[{t:'基本不出门',s:1},{t:'不到30分钟',s:2},{t:'30分钟以上',s:3}],
+              cat:'exercise', advice:'' },
+            { q:'您平时做什么运动？', opts:[{t:'基本不运动',s:1},{t:'散步为主',s:2},{t:'多种运动结合',s:3}],
+              cat:'exercise', advice:'散步、太极、八段锦、游泳都是适合中老年人的运动。' },
+            { q:'您运动后会感到不适吗？', opts:[{t:'经常不舒服',s:1},{t:'偶尔',s:2},{t:'没有不适',s:3}],
+              cat:'exercise', advice:'运动以微微出汗、不感到疲劳为宜，如有不适应立即停止。' },
+            { q:'您平时有久坐的习惯吗？', opts:[{t:'一坐就是半天',s:1},{t:'偶尔起来走走',s:2},{t:'经常活动',s:3}],
+              cat:'exercise', advice:'每坐45分钟建议起来活动5分钟，避免久坐伤身。' },
+            { q:'您会做拉伸运动吗？', opts:[{t:'从不拉伸',s:1},{t:'偶尔做',s:2},{t:'经常做',s:3}],
+              cat:'exercise', advice:'运动前热身、运动后拉伸，可以预防运动损伤。' },
+            { q:'您做家务算运动吗？', opts:[{t:'不做家务',s:1},{t:'偶尔做',s:2},{t:'每天做家务',s:3}],
+              cat:'exercise', advice:'家务活也是日常活动的一部分，但不能完全替代体育锻炼。' },
+            { q:'您爬楼梯会气喘吗？', opts:[{t:'爬一层就喘',s:1},{t:'爬几层才喘',s:2},{t:'不觉得喘',s:3}],
+              cat:'exercise', advice:'如果轻微活动就气喘，建议到医院做心肺功能检查。' },
+            { q:'您有关节疼痛吗？', opts:[{t:'经常关节痛',s:1},{t:'偶尔痛',s:2},{t:'没有关节痛',s:3}],
+              cat:'exercise', advice:'关节痛应避免过度负重运动，游泳和骑单车是好的选择。' },
+            { q:'您运动时会注意补水吗？', opts:[{t:'不喝水',s:1},{t:'渴了才喝',s:2},{t:'少量多次喝',s:3}],
+              cat:'exercise', advice:'运动前中后都应适量补水，少量多次。' },
+            { q:'您每周运动时长累计？', opts:[{t:'不到1小时',s:1},{t:'1-3小时',s:2},{t:'3小时以上',s:3}],
+              cat:'exercise', advice:'' },
+            { q:'您运动前做热身吗？', opts:[{t:'从不热身',s:1},{t:'偶尔做',s:2},{t:'每次都做',s:3}],
+              cat:'exercise', advice:'' },
+            { q:'您会参加集体运动吗？', opts:[{t:'从不参加',s:1},{t:'偶尔',s:2},{t:'经常参加',s:3}],
+              cat:'exercise', advice:'集体运动不仅能锻炼身体，还能增加社交乐趣。' },
+            { q:'您是否经常腰酸背痛？', opts:[{t:'经常酸痛',s:1},{t:'偶尔',s:2},{t:'很少',s:3}],
+              cat:'exercise', advice:'腰背痛可能与久坐或姿势不当有关，建议适当拉伸和加强核心力量。' },
+            { q:'您走路步数每天大约？', opts:[{t:'不到2000步',s:1},{t:'2000-6000步',s:2},{t:'6000步以上',s:3}],
+              cat:'exercise', advice:'建议每天走6000-8000步，对心肺功能和骨骼健康都有益。' },
+            { q:'您最近的心情怎么样？', opts:[{t:'经常烦躁或低落',s:1},{t:'时好时坏',s:2},{t:'心态平和愉快',s:3}],
+              cat:'mood', advice:'建议每天做些喜欢的事，多和家人朋友聊天，保持乐观心态。' },
+            { q:'您是否经常感到疲劳？', opts:[{t:'经常觉得很累',s:1},{t:'偶尔疲劳',s:2},{t:'精力充沛',s:3}],
+              cat:'mood', advice:'' },
+            { q:'您和家人的关系如何？', opts:[{t:'经常闹矛盾',s:1},{t:'一般',s:2},{t:'和睦融洽',s:3}],
+              cat:'mood', advice:'家庭和睦是最好的养生良药，多沟通多包容。' },
+            { q:'您有经常聊天的朋友吗？', opts:[{t:'很少和人聊天',s:1},{t:'偶尔联系',s:2},{t:'经常和朋友聊',s:3}],
+              cat:'mood', advice:'社交活动有助于延缓认知衰退，建议多和朋友走动。' },
+            { q:'您对目前的生活满意吗？', opts:[{t:'不满意',s:1},{t:'一般般',s:2},{t:'很满意',s:3}],
+              cat:'mood', advice:'' },
+            { q:'您会感到孤独吗？', opts:[{t:'经常感到孤独',s:1},{t:'偶尔',s:2},{t:'不觉得孤独',s:3}],
+              cat:'mood', advice:'孤独感会影响身心健康，建议多参加社区活动或培养兴趣爱好。' },
+            { q:'您有兴趣爱好吗？', opts:[{t:'没有爱好',s:1},{t:'有一两个',s:2},{t:'爱好广泛',s:3}],
+              cat:'mood', advice:'培养兴趣爱好可以丰富生活、陶冶情操，有益身心健康。' },
+            { q:'您容易紧张焦虑吗？', opts:[{t:'经常紧张',s:1},{t:'偶尔',s:2},{t:'很少紧张',s:3}],
+              cat:'mood', advice:'' },
+            { q:'您听音乐或唱歌吗？', opts:[{t:'从不',s:1},{t:'偶尔',s:2},{t:'经常',s:3}],
+              cat:'mood', advice:'音乐能调节情绪，听歌唱歌都是很好的情绪宣泄方式。' },
+            { q:'您会对未来感到担忧吗？', opts:[{t:'经常担忧',s:1},{t:'偶尔',s:2},{t:'不担忧',s:3}],
+              cat:'mood', advice:'过度担忧无益健康，建议活在当下，享受每一天。' },
+            { q:'您每天会笑几次？', opts:[{t:'很少笑',s:1},{t:'偶尔笑',s:2},{t:'经常开怀大笑',s:3}],
+              cat:'mood', advice:'笑是最好的良药，每天笑一笑，十年少。' },
+            { q:'您有定期测量血压吗？', opts:[{t:'从不测量',s:1},{t:'偶尔想起来测',s:2},{t:'每周定期测量',s:3}],
+              cat:'habit', advice:'建议家中备一台血压计，每周固定时间测量并记录。' },
+            { q:'您每年做体检吗？', opts:[{t:'好几年没体检了',s:1},{t:'偶尔去',s:2},{t:'每年定期体检',s:3}],
+              cat:'habit', advice:'' },
+            { q:'您按时吃早餐吗？', opts:[{t:'经常不吃',s:1},{t:'偶尔不吃',s:2},{t:'每天都吃',s:3}],
+              cat:'habit', advice:'规律吃早餐有助于维持血糖稳定和消化系统健康。' },
+            { q:'您有吸烟的习惯吗？', opts:[{t:'每天吸很多',s:1},{t:'偶尔吸',s:2},{t:'不吸烟',s:3}],
+              cat:'habit', advice:'吸烟是多种疾病的危险因素，建议尽早戒烟。' },
+            { q:'您喝酒吗？', opts:[{t:'经常喝',s:1},{t:'偶尔喝',s:2},{t:'不喝酒',s:3}],
+              cat:'habit', advice:'过量饮酒伤肝伤胃，建议限酒或戒酒。' },
+            { q:'您每天刷牙几次？', opts:[{t:'不刷牙',s:1},{t:'一次',s:2},{t:'早晚各一次',s:3}],
+              cat:'habit', advice:'' },
+            { q:'您有定期测血糖吗？', opts:[{t:'从不测',s:1},{t:'偶尔测',s:2},{t:'定期测',s:3}],
+              cat:'habit', advice:'尤其有家族糖尿病史者，建议定期监测血糖。' },
+            { q:'您会注意天气预报增减衣物吗？', opts:[{t:'不注意',s:1},{t:'偶尔注意',s:2},{t:'每天关注',s:3}],
+              cat:'habit', advice:'' },
+            { q:'您排便规律吗？', opts:[{t:'经常便秘',s:1},{t:'不太规律',s:2},{t:'每天一次很规律',s:3}],
+              cat:'habit', advice:'多吃蔬果粗粮、多喝水、适当运动有助于保持排便规律。' },
+            { q:'您会记录自己的健康数据吗？', opts:[{t:'从不记录',s:1},{t:'偶尔记一下',s:2},{t:'有记录习惯',s:3}],
+              cat:'habit', advice:'记录血压、血糖等数据有助于及时发现异常。' },
+            { q:'您是否了解自己的家族病史？', opts:[{t:'完全不了解',s:1},{t:'知道一些',s:2},{t:'很清楚',s:3}],
+              cat:'habit', advice:'' },
+            { q:'您有定期检查牙齿吗？', opts:[{t:'从不看牙',s:1},{t:'牙痛才去看',s:2},{t:'每年检查',s:3}],
+              cat:'habit', advice:'口腔健康与全身健康密切相关，建议每年看一次牙医。' },
+            { q:'您有每天喝水的好习惯吗？', opts:[{t:'渴了才喝',s:1},{t:'想起来才喝',s:2},{t:'定时喝水',s:3}],
+              cat:'habit', advice:'养成定时喝水的好习惯，不要等渴了再喝。' },
+            { q:'您会自己做饭吗？', opts:[{t:'从不做饭',s:1},{t:'偶尔做',s:2},{t:'经常自己做',s:3}],
+              cat:'habit', advice:'自己做饭可以控制油盐用量，更健康。' },
+            { q:'您是否经常头晕？', opts:[{t:'经常头晕',s:1},{t:'偶尔',s:2},{t:'很少',s:3}],
+              cat:'physical', advice:'经常头晕可能与血压或颈椎有关，建议到医院检查。' },
+            { q:'您有视力下降的情况吗？', opts:[{t:'明显下降',s:1},{t:'轻微下降',s:2},{t:'变化不大',s:3}],
+              cat:'physical', advice:'建议每年做一次眼科检查，白内障、青光眼早发现早治疗。' },
+            { q:'您听力还好吗？', opts:[{t:'明显听不清',s:1},{t:'稍有下降',s:2},{t:'听力很好',s:3}],
+              cat:'physical', advice:'' },
+            { q:'您是否有慢性病？', opts:[{t:'有多种慢性病',s:1},{t:'有一种',s:2},{t:'没有慢性病',s:3}],
+              cat:'physical', advice:'慢性病要遵医嘱规律用药，定期复查，不可自行停药。' },
+            { q:'您是否常觉得口干舌燥？', opts:[{t:'经常',s:1},{t:'偶尔',s:2},{t:'不会',s:3}],
+              cat:'physical', advice:'' },
+            { q:'您有骨质疏松的担忧吗？', opts:[{t:'已经确诊',s:1},{t:'担心有风险',s:2},{t:'不担心',s:3}],
+              cat:'physical', advice:'建议多吃含钙食物（牛奶、豆制品），适当晒太阳补充维生素D。' },
+            { q:'您膝盖走路时会痛吗？', opts:[{t:'经常痛',s:1},{t:'偶尔痛',s:2},{t:'不痛',s:3}],
+              cat:'physical', advice:'膝关节痛要减少负重活动，可选择游泳等对膝盖友好的运动。' },
+            { q:'您会心慌气短吗？', opts:[{t:'经常',s:1},{t:'偶尔',s:2},{t:'不会',s:3}],
+              cat:'physical', advice:'心慌气短不可忽视，建议做心电图检查。' },
+            { q:'您晚上起夜几次？', opts:[{t:'3次以上',s:1},{t:'1-2次',s:2},{t:'不起夜',s:3}],
+              cat:'physical', advice:'夜尿频繁可能与前列腺或肾脏有关，建议就医检查。' },
+            { q:'您有头痛的困扰吗？', opts:[{t:'经常头痛',s:1},{t:'偶尔',s:2},{t:'很少',s:3}],
+              cat:'physical', advice:'' },
+            { q:'您是否有下肢浮肿？', opts:[{t:'经常浮肿',s:1},{t:'偶尔',s:2},{t:'没有',s:3}],
+              cat:'physical', advice:'下肢浮肿可能与心脏或肾脏功能有关，建议就医检查。' },
+            { q:'您的体重变化大吗？', opts:[{t:'近期明显变化',s:1},{t:'缓慢变化',s:2},{t:'基本稳定',s:3}],
+              cat:'physical', advice:'体重短期内明显增减应引起重视，建议就医咨询。' },
+            { q:'您有皮肤瘙痒的问题吗？', opts:[{t:'经常瘙痒',s:1},{t:'偶尔',s:2},{t:'没有',s:3}],
+              cat:'physical', advice:'老年人皮肤瘙痒可能与皮肤干燥或糖尿病有关，注意保湿和检查血糖。' },
+            { q:'您是否容易感冒？', opts:[{t:'一换季就感冒',s:1},{t:'偶尔感冒',s:2},{t:'很少感冒',s:3}],
+              cat:'physical', advice:'易感冒说明免疫力可能偏低，建议均衡营养、适当运动增强体质。' },
+            { q:'您有记忆力下降的感觉吗？', opts:[{t:'明显下降',s:1},{t:'有点健忘',s:2},{t:'记忆力很好',s:3}],
+              cat:'physical', advice:'多动脑、多社交、多做手指操有助于延缓记忆力衰退。' },
+            { q:'您每天喝咖啡或浓茶吗？', opts:[{t:'大量喝',s:1},{t:'适量',s:2},{t:'基本不喝',s:3}],
+              cat:'diet', advice:'过量咖啡因影响睡眠和钙吸收，建议适量饮用。' },
+            { q:'您有吃夜宵的习惯吗？', opts:[{t:'经常吃',s:1},{t:'偶尔',s:2},{t:'基本不吃',s:3}],
+              cat:'diet', advice:'睡前吃夜宵增加胃肠负担，建议睡前3小时不进食。' },
+            { q:'您有尿频的问题吗？', opts:[{t:'经常',s:1},{t:'偶尔',s:2},{t:'没有',s:3}],
+              cat:'physical', advice:'尿频可能与前列腺或泌尿系统有关，建议就医检查。' },
+            { q:'您经常手脚发麻吗？', opts:[{t:'经常麻',s:1},{t:'偶尔',s:2},{t:'不会',s:3}],
+              cat:'physical', advice:'手脚发麻可能与颈椎腰椎或末梢神经有关，建议就医检查。' },
+            { q:'您有耳鸣吗？', opts:[{t:'经常耳鸣',s:1},{t:'偶尔',s:2},{t:'没有',s:3}],
+              cat:'physical', advice:'耳鸣可能与血压、颈椎或内耳疾病有关，建议就医检查。' },
+            { q:'您晒太阳的时间够吗？', opts:[{t:'基本不晒',s:1},{t:'偶尔晒',s:2},{t:'每天晒15分钟以上',s:3}],
+              cat:'habit', advice:'适当晒太阳有助于合成维生素D，建议每天15-30分钟。' },
+            { q:'您有按时吃药的意识吗？', opts:[{t:'经常忘记',s:1},{t:'有时忘记',s:2},{t:'非常准时',s:3}],
+              cat:'habit', advice:'慢性病患者按时服药非常重要，建议用闹钟或药盒提醒。' },
+            { q:'您会自己按摩穴位吗？', opts:[{t:'不会',s:1},{t:'偶尔按按',s:2},{t:'经常按摩',s:3}],
+              cat:'habit', advice:'经常按摩足三里、涌泉等穴位有助养生保健。' },
+            { q:'您感觉身体灵活吗？', opts:[{t:'很僵硬',s:1},{t:'一般',s:2},{t:'很灵活',s:3}],
+              cat:'exercise', advice:'身体僵硬需要多拉伸，太极和八段锦能有效改善柔韧性。' },
+            { q:'您早上起床后会做操吗？', opts:[{t:'从不',s:1},{t:'偶尔',s:2},{t:'每天做',s:3}],
+              cat:'exercise', advice:'早上做些简单的拉伸操，有助于唤醒身体。' },
+            { q:'您喜欢养花种草吗？', opts:[{t:'不喜欢',s:1},{t:'一般',s:2},{t:'很喜欢',s:3}],
+              cat:'mood', advice:'园艺活动修身养性，有益身心健康，值得坚持。' },
+            { q:'您会写日记或记录心情吗？', opts:[{t:'从不',s:1},{t:'偶尔',s:2},{t:'经常写',s:3}],
+              cat:'mood', advice:'记录心情有助于梳理情绪，是一种很好的自我调节方式。' },
+            { q:'您最近食欲怎么样？', opts:[{t:'很差',s:1},{t:'一般',s:2},{t:'很好',s:3}],
+              cat:'diet', advice:'食欲变化可能是身体发出的信号，注意观察及时调整。' },
+            { q:'您喝汤会撇掉浮油吗？', opts:[{t:'不撇',s:1},{t:'有时撇',s:2},{t:'每次都撇',s:3}],
+              cat:'diet', advice:'撇掉浮油可以减少脂肪和嘌呤摄入，更健康。' },
+            { q:'您睡觉用几个枕头？', opts:[{t:'不用枕头或很高',s:1},{t:'偏高或偏低',s:2},{t:'高度合适',s:3}],
+              cat:'sleep', advice:'枕头高度以一拳高为宜，过高过低都影响颈椎健康。' },
+            { q:'您是否经常感冒后咳嗽很久？', opts:[{t:'每次都咳很久',s:1},{t:'偶尔',s:2},{t:'恢复很快',s:3}],
+              cat:'physical', advice:'长期咳嗽不愈建议做肺部检查。' },
+            { q:'您会抬重物吗？', opts:[{t:'经常自己抬',s:1},{t:'偶尔抬',s:2},{t:'知道要保护腰',s:3}],
+              cat:'exercise', advice:'抬重物时先蹲下再用腿部发力，避免直接弯腰伤腰。' },
+            { q:'您用手机或看近处会眼干吗？', opts:[{t:'经常眼干',s:1},{t:'偶尔',s:2},{t:'不会',s:3}],
+              cat:'physical', advice:'眼干涩时多眨眼、远眺，必要时使用人工泪液。' },
+            { q:'您是否经常感觉胃胀不消化？', opts:[{t:'经常胀气',s:1},{t:'偶尔',s:2},{t:'消化很好',s:3}],
+              cat:'diet', advice:'少食多餐、细嚼慢咽、饭后散步可以改善消化。' },
+        ];
+
+        function getQuizAdvice(questions, answers) {
+            const cats = {};
+            questions.forEach((q, i) => {
+                const a = answers[i];
+                if (a === undefined) return;
+                if (!cats[q.cat]) cats[q.cat] = { total:0, count:0, advice:[] };
+                cats[q.cat].total += a.s;
+                cats[q.cat].count++;
+                if (a.s < 2 && q.advice) cats[q.cat].advice.push(q.advice);
+            });
+            const lines = [];
+            const overall = Object.values(cats).reduce((s, c) => s + c.total, 0);
+            const max = questions.length * 3;
+            if (overall / max < 0.5) lines.push('整体评分偏低，建议从饮食、睡眠、运动三方面逐步改善。');
+            else if (overall / max < 0.75) lines.push('整体情况一般，部分方面需要加强，以下是针对性建议：');
+            else lines.push('整体状况不错！继续保持良好的生活习惯，以下小提醒供参考：');
+            Object.entries(cats).forEach(([cat, data]) => {
+                const avg = data.total / data.count;
+                const labels = { sleep:'😴 睡眠', diet:'🥗 饮食', exercise:'🏃 运动', mood:'😊 心情', habit:'📋 习惯', physical:'💊 身体' };
+                if (avg < 2) lines.push(labels[cat] + '：需要关注，' + (data.advice[0] || '建议适当调整。'));
+                else if (avg < 2.5) lines.push(labels[cat] + '：还可以，' + (data.advice[0] || '继续保持！'));
+                else lines.push(labels[cat] + '：很好！继续保持。');
+            });
+            return lines;
+        }
+
+        (function initQuiz() {
+            const box = document.getElementById('quizBox');
+            if (!box) return;
+            let idx = 0;
+            let answers = {};
+            const all = pickN(QUIZ_QUESTIONS, 10);
+            const total = all.length;
+
+            function render() {
+                const pBar = document.getElementById('quizProgress');
+                if (pBar) pBar.innerHTML = all.map((_, i) =>
+                    '<span class="qp' + (i < idx ? ' done' : i === idx ? ' active' : '') + '"></span>'
+                ).join('');
+
+                const qEl = document.getElementById('quizQ');
+                const optsEl = document.getElementById('quizOpts');
+                const actEl = document.getElementById('quizActions');
+
+                if (idx >= total) {
+                    // 显示结果
+                    const advice = getQuizAdvice(all, answers);
+                    const score = all.reduce((s, q, i) => s + ((answers[i] && answers[i].s) || 0), 0);
+                    const max = total * 3;
+                    qEl.textContent = '';
+                    optsEl.innerHTML = '';
+                    actEl.innerHTML = `
+                        <div class="quiz-result">
+                            <div class="qr-score">${score}/${max}</div>
+                            <div class="qr-label">${score >= max * 0.8 ? '优秀！' : score >= max * 0.6 ? '良好' : score >= max * 0.4 ? '一般' : '需要关注'}</div>
+                            <div class="qr-advice"><ul>${advice.map(a => '<li>' + a + '</li>').join('')}</ul></div>
+                            <button class="quiz-btn primary" onclick="restartQuiz()" style="margin-top:16px;">重新测试</button>
+                        </div>
+                    `;
+                    window.restartQuiz = function() { idx = 0; answers = {}; render(); };
+                    return;
+                }
+
+                const q = all[idx];
+                qEl.textContent = (idx + 1) + '/' + total + ' ' + q.q;
+
+                optsEl.innerHTML = q.opts.map((o, oi) =>
+                    '<label class="quiz-opt' + (answers[idx] && answers[idx].oi === oi ? ' selected' : '') + '">' +
+                    '<input type="radio" name="quiz_a" value="' + oi + '"' + (answers[idx] && answers[idx].oi === oi ? ' checked' : '') + '>' +
+                    o.t + '</label>'
+                ).join('');
+
+                // 选项点击选中
+                optsEl.querySelectorAll('.quiz-opt').forEach((el, oi) => {
+                    el.addEventListener('click', function() {
+                        if (answers[idx] && answers[idx].oi === oi) return;
+                        optsEl.querySelectorAll('.quiz-opt').forEach(e => e.classList.remove('selected'));
+                        this.classList.add('selected');
+                        const rb = this.querySelector('input[type="radio"]');
+                        if (rb) rb.checked = true;
+                        answers[idx] = { s: q.opts[oi].s, oi };
+                        const nb = document.getElementById('quizNextBtn');
+                        if (nb) nb.disabled = false;
+                    });
+                });
+
+                actEl.innerHTML =
+                    (idx > 0 ? '<button class="quiz-btn secondary" onclick="prevQuiz()">上一步</button>' : '') +
+                    '<button class="quiz-btn primary" id="quizNextBtn" disabled>' + (idx < total - 1 ? '下一题' : '查看结果') + '</button>';
+
+                // 如果已选过，启用按钮
+                const nextBtn = document.getElementById('quizNextBtn');
+                if (nextBtn && answers[idx] !== undefined) nextBtn.disabled = false;
+
+                window.nextQuiz = function() {
+                    if (answers[idx] === undefined) return;
+                    idx++;
+                    render();
+                };
+                window.prevQuiz = function() {
+                    if (idx > 0) idx--;
+                    render();
+                };
+                if (nextBtn) nextBtn.onclick = window.nextQuiz;
+            }
+
+            render();
+        })();
+
+        // ---------- 4. 每日打卡（动态生成） ----------
+        (function initCheckin() {
+            const grid = document.getElementById('checkinGrid');
+            if (!grid) return;
+            const picked = pickN(CHECKIN_ITEMS, 6);
+            grid.innerHTML = picked.map(item => `
+                <label class="checkin-item" data-key="${item.key}">
+                    <input type="checkbox"> <span class="ck-icon"><i class="${item.icon}"></i></span>
+                    <span class="ck-label">${item.label}</span>
+                </label>
+            `).join('');
+
+            // 更新总数显示
+            const countSpan = document.getElementById('checkinCount');
+            if (countSpan) {
+                const parent = countSpan.parentNode;
+                parent.innerHTML = '<i class="fa-solid fa-star"></i> 已完成 <span id="checkinCount">0</span> / ' + picked.length + ' 项';
+            }
+
+            const items = document.querySelectorAll('.checkin-item');
+            // 从 localStorage 恢复
+            items.forEach(item => {
+                const key = item.dataset.key;
+                let val = false;
+                try { val = localStorage.getItem('qz_check_' + key) === '1'; } catch(e) {}
+                const cb = item.querySelector('input[type="checkbox"]');
+                if (cb) {
+                    cb.checked = val;
+                    cb.addEventListener('change', function() {
+                        item.classList.toggle('checked', this.checked);
+                        try { localStorage.setItem('qz_check_' + item.dataset.key, this.checked ? '1' : '0'); } catch(e) {}
+                        updateCheckinCount();
+                    });
+                }
+                if (val) item.classList.add('checked');
+            });
+            updateCheckinCount();
+
+            window.resetCheckin = function() {
+                if (!confirm('确定要重置今日打卡记录吗？')) return;
+                items.forEach(item => {
+                    const cb = item.querySelector('input[type="checkbox"]');
+                    if (cb) cb.checked = false;
+                    item.classList.remove('checked');
+                    try { localStorage.setItem('qz_check_' + item.dataset.key, '0'); } catch(e) {}
+                });
+                updateCheckinCount();
+            };
+
+            function updateCheckinCount() {
+                const checked = document.querySelectorAll('.checkin-item.checked').length;
+                const el = document.getElementById('checkinCount');
+                if (el) el.textContent = checked;
+            }
+        })();
+
+        // ---------- 回到顶部按钮 ----------
+        (function initBackToTop() {
+            const btn = document.getElementById('backToTop');
+            if (!btn) return;
+            window.addEventListener('scroll', function() {
+                btn.classList.toggle('show', window.scrollY > 200);
+            }, { passive: true });
+        })();
+
+        // ---------- 字号调节 ----------
+        (function initFontSize() {
+            const ctrl = document.getElementById('fontControls');
+            if (!ctrl) return;
+            const sizes = ['font-small', 'font-medium', 'font-large'];
+            let cur = 1;
+            try { cur = parseInt(localStorage.getItem('qz_font_size'), 10) || 1; } catch(e) {}
+            cur = Math.max(0, Math.min(2, cur));
+
+            function apply(idx) {
+                document.documentElement.className = document.documentElement.className.replace(/font-\w+/g, '').trim();
+                document.documentElement.classList.add(sizes[idx]);
+                ctrl.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === idx));
+                try { localStorage.setItem('qz_font_size', idx); } catch(e) {}
+                cur = idx;
+            }
+
+            ctrl.querySelectorAll('button').forEach((btn, i) => {
+                btn.addEventListener('click', function() { apply(i); });
+            });
+
+            apply(cur);
+        })();
+
+        // ---------- 食谱标签 ----------
+        (function initRecipeTags() {
+            const RECIPE_TAGS = {
+                'all': '全部',
+                '健脾养胃': '健脾养胃',
+                '补气养血': '补气养血',
+                '清热润肺': '清热润肺',
+                '养心安神': '养心安神',
+                '补肾壮阳': '补肾壮阳',
+                '降压降脂': '降压降脂',
+                '润肠通便': '润肠通便',
+                '开胃消食': '开胃消食',
+                '增强免疫': '增强免疫',
+            };
+
+            function getTagForRecipe(r) {
+                const effect = r.effect || '';
+                if (effect.includes('健脾') || effect.includes('养胃')) return '健脾养胃';
+                if (effect.includes('补气') || effect.includes('养血') || effect.includes('补血')) return '补气养血';
+                if (effect.includes('润肺') || effect.includes('清热') || effect.includes('润燥')) return '清热润肺';
+                if (effect.includes('安神') || effect.includes('养心') || effect.includes('宁心')) return '养心安神';
+                if (effect.includes('补肾') || effect.includes('壮阳') || effect.includes('温补')) return '补肾壮阳';
+                if (effect.includes('降压') || effect.includes('降脂') || effect.includes('血管')) return '降压降脂';
+                if (effect.includes('润肠') || effect.includes('通便') || effect.includes('便秘')) return '润肠通便';
+                if (effect.includes('开胃') || effect.includes('消食') || effect.includes('食欲')) return '开胃消食';
+                if (effect.includes('免疫') || effect.includes('增强') || effect.includes('补脑')) return '增强免疫';
+                return '健脾养胃';
+            }
+
+            // Assign tags to recipes
+            RECIPES.forEach(r => { r._tag = getTagForRecipe(r); });
+
+            const grid = document.getElementById('recipeGrid');
+            const tagsEl = document.getElementById('recipeTags');
+            if (!grid || !tagsEl) return;
+
+            let activeTag = 'all';
+            let recipeExpanded = false;
+
+            function getTwoRowCount() {
+                if (!grid) return 6;
+                const style = getComputedStyle(grid);
+                const gap = parseInt(style.gap) || 16;
+                const minCol = 260;
+                const w = grid.offsetWidth;
+                const cols = Math.max(1, Math.floor((w + gap) / (minCol + gap)));
+                return cols * 2;
+            }
+
+            function renderRecipes() {
+                const filtered = activeTag === 'all'
+                    ? RECIPES
+                    : RECIPES.filter(r => r._tag === activeTag);
+                const limit = getTwoRowCount();
+                const showAll = recipeExpanded || filtered.length <= limit;
+                const shown = showAll ? filtered : filtered.slice(0, limit);
+                grid.innerHTML = shown.map(r => `
+                    <div class="recipe-card">
+                        <div class="r-name"><i class="${r.icon}" style="color:${r.color};"></i> ${r.name}</div>
+                        <div class="r-tags"><span>${r._tag}</span><span>${r.effect}</span></div>
+                        <div class="r-detail">${r.detail}</div>
+                    </div>
+                `).join('');
+                const btn = document.getElementById('recipeExpandBtn');
+                if (btn) {
+                    if (filtered.length > limit) {
+                        btn.style.display = 'inline-block';
+                        btn.innerHTML = recipeExpanded
+                            ? '<i class="fa-solid fa-chevron-up"></i> 收起'
+                            : '<i class="fa-solid fa-chevron-down"></i> 展开全部 (' + filtered.length + '道)';
+                    } else {
+                        btn.style.display = 'none';
+                    }
+                }
+            }
+
+            function renderTags() {
+                const counts = { 'all': RECIPES.length };
+                RECIPES.forEach(r => { counts[r._tag] = (counts[r._tag] || 0) + 1; });
+                tagsEl.innerHTML = Object.keys(RECIPE_TAGS).map(tag => {
+                    const isActive = tag === activeTag;
+                    const count = counts[tag] || 0;
+                    return '<button class="recipe-tag' + (isActive ? ' active' : '') + '" data-tag="' + tag + '">' +
+                        RECIPE_TAGS[tag] + ' (' + count + ')</button>';
+                }).join('');
+                tagsEl.querySelectorAll('.recipe-tag').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        tagsEl.querySelectorAll('.recipe-tag').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        activeTag = this.dataset.tag;
+                        renderRecipes();
+                    });
+                });
+            }
+
+            window.toggleRecipeExpand = function() {
+                recipeExpanded = !recipeExpanded;
+                renderRecipes();
+            };
+
+            renderTags();
+            renderRecipes();
+            window.addEventListener('resize', renderRecipes);
+        })();
+
+        // ---------- 节气倒计时 ----------
+        (function initSolarCountdown() {
+            const cdEl = document.getElementById('solarCountdown');
+            if (!cdEl) return;
+
+            function getNextSolarTerm() {
+                const now = new Date();
+                const m = now.getMonth() + 1;
+                const d = now.getDate();
+                let next = null;
+                for (const st of SOLAR_TERMS) {
+                    let y = now.getFullYear();
+                    if (st.month < m || (st.month === m && st.day <= d)) {
+                        if (st.month === 12) y++;
+                        else continue;
+                    }
+                    const stDate = new Date(y, st.month - 1, st.day);
+                    if (stDate > now) {
+                        if (!next || stDate < next.date) next = { term: st, date: stDate };
+                    }
+                }
+                if (!next) {
+                    // wrap to next year
+                    const st = SOLAR_TERMS[0];
+                    const stDate = new Date(now.getFullYear() + 1, st.month - 1, st.day);
+                    next = { term: st, date: stDate };
+                }
+                return next;
+            }
+
+            function updateCountdown() {
+                const next = getNextSolarTerm();
+                if (!next) { cdEl.style.display = 'none'; return; }
+                const diff = next.date - new Date();
+                if (diff <= 0) { cdEl.style.display = 'none'; return; }
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                cdEl.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 距 <strong>' + next.term.name + '</strong> 还有 ' +
+                    '<span class="cd-num">' + days + '</span> 天 ' +
+                    '<span class="cd-num">' + String(hours).padStart(2, '0') + '</span>:' +
+                    '<span class="cd-num">' + String(minutes).padStart(2, '0') + '</span>';
+                cdEl.style.display = 'flex';
+            }
+
+            updateCountdown();
+            setInterval(updateCountdown, 30000);
+        })();
+
+        // ---------- 工具函数：滚动到顶部 ----------
+        window.scrollToTop = function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+    })();
+</script>
+
+</body>
+</html>
